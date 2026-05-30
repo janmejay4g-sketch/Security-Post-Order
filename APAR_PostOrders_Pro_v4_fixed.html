@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>APAR Industries – Security Post Orders System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Tiro+Oriya:ital@0;1&family=Noto+Sans+Oriya:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js" onerror="
+  var s=document.createElement('script');
+  s.src='https://unpkg.com/docx@8.5.0/build/index.js';
+  document.head.appendChild(s);
+"></script>
+<script>
+// Ensure window.DOCX_LIB is set once the docx UMD script loads.
+// docx@8.x UMD registers as the global variable 'docx'.
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof docx !== 'undefined') window.DOCX_LIB = docx;
+});
+window.addEventListener('load', function() {
+  if (typeof docx !== 'undefined') window.DOCX_LIB = docx;
+});
+</script>
+<style>
+:root {
+  --apar-gold:     #F5A623;
+  --apar-gold-dk:  #E09415;
+  --apar-red:      #C8102E;
+  --apar-black:    #1A1A1A;
+  --apar-grey:     #6B6B6B;
+  --bg:        #FEF6E8;
+  --surface:   #FFFFFF;
+  --surface2:  #FEF0D4;
+  --border-gold: #F0D9A8;
+  --border2-gold: #E0C080;
+  --gold:    #F5A623;
+  --gold-lt: #F5A623;
+  --gold-bg: #FEF6E8;
+  --gold-brd: #F0D9A8;
+  --red:     #C8102E;
+  --black:   #1A1A1A;
+  --dark:    #1A1A1A;
+  --muted:   #6B6B6B;
+  --text:    #1A1A1A;
+  --green:   #1e7e4e;
+  --blue:    #1A5276;
+  --border:  #F0D9A8;
+  --shadow: 0 2px 16px rgba(200,130,0,0.13), 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,.18);
+  --radius: 14px;
+  --admin-accent: #4a1a8a;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'IBM Plex Sans', sans-serif; background: var(--gold-bg); color: var(--text); min-height: 100vh; }
+
+.od  { font-family: 'Noto Sans Oriya', 'Tiro Oriya', sans-serif; font-size: .92em; line-height: 1.75; }
+.hi  { font-family: 'Noto Sans Devanagari', sans-serif; font-size: .93em; line-height: 1.75; }
+.raj { font-family: 'Rajdhani', sans-serif; }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* TOP BAR */
+.topbar {
+  background: #FFFFFF; border-bottom: 4px solid var(--apar-gold);
+  padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+  min-height: 72px; gap: 18px; position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 2px 10px rgba(245,166,35,0.18);
+}
+.topbar-brand { display: flex; align-items: center; gap: 16px; font-family: 'IBM Plex Sans', sans-serif; font-weight: 700; font-size: 15px; color: var(--apar-black); letter-spacing: -.2px; white-space: nowrap; cursor: pointer; }
+.topbar-brand-sub { font-size: 10px; color: var(--apar-grey); font-weight: 400; display: block; line-height: 1.2; }
+.topbar-search { flex: 1; max-width: 340px; background: #FEF6E8; border: 1.5px solid var(--border-gold); border-radius: 24px; padding: 7px 16px; display: flex; align-items: center; gap: 8px; }
+.topbar-search input { background: none; border: none; outline: none; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: var(--apar-black); flex: 1; min-width: 0; }
+.topbar-search input::placeholder { color: var(--apar-grey); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.topbar-btn { background: #FEF6E8; border: 1.5px solid var(--border-gold); color: var(--apar-black); font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px; cursor: pointer; transition: all .2s; white-space: nowrap; letter-spacing: .3px; }
+.topbar-btn:hover { border-color: var(--apar-gold); background: #FEF0D4; }
+.topbar-btn.active { background: var(--apar-gold); border-color: var(--apar-gold); color: #fff; }
+.topbar-btn.admin-btn { background: #f3eeff; border-color: #c4a0f0; color: #4a1a8a; }
+.topbar-btn.admin-btn:hover, .topbar-btn.admin-btn.active { background: #6c3db8; border-color: #9c6be0; color: #fff; }
+.topbar-clock { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--apar-grey); text-align: right; display: none; }
+@media(min-width:760px){ .topbar-clock { display: block; } }
+
+.lang-pills { display: flex; gap: 4px; }
+.lang-pill { background: #FEF6E8; border: 1.5px solid var(--border-gold); color: var(--apar-grey); font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 12px; cursor: pointer; transition: all .15s; letter-spacing: .2px; }
+.lang-pill.active { background: var(--apar-gold); border-color: var(--apar-gold); color: #fff; }
+
+.search-dropdown { position: absolute; top: 76px; left: 0; right: 0; background: #fff; border-bottom: 2px solid var(--border-gold); z-index: 190; padding: 8px 12px 12px; display: none; flex-wrap: wrap; gap: 6px; box-shadow: 0 6px 20px rgba(200,130,0,.15); }
+.search-dropdown.open { display: flex; }
+.sdrop-item { background: #FEF6E8; border: 1px solid var(--border-gold); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 12px; color: var(--apar-black); transition: all .15s; display: flex; align-items: center; gap: 6px; }
+.sdrop-item:hover { background: #FEF0D4; border-color: var(--apar-gold); }
+.sdrop-item .si-num { color: var(--apar-gold); font-weight: 700; font-size: 11px; }
+
+/* HOME */
+#view-home { animation: fadeIn .3s ease; }
+.home-hero { background: linear-gradient(135deg, var(--dark) 0%, #0d1117 60%, #1a0a2e 100%); padding: 32px 24px 28px; text-align: center; position: relative; overflow: hidden; }
+.home-hero::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(245,166,35,.015) 40px, rgba(245,166,35,.015) 80px); }
+.home-hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(245,166,35,.15); border: 1px solid rgba(245,166,35,.3); border-radius: 20px; padding: 4px 14px; font-size: 10px; font-weight: 700; color: var(--gold-lt); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+.home-hero h1 { font-family: 'Rajdhani', sans-serif; font-size: clamp(22px, 5vw, 34px); font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 6px; }
+.home-hero h1 span { color: var(--gold-lt); }
+.home-hero p { font-size: 13px; color: #aaa; }
+.home-hero-stripe { height: 3px; background: linear-gradient(90deg, var(--gold-lt), var(--red), var(--gold-lt)); }
+.home-main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
+.home-section-title { font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--gold-brd); display: flex; align-items: center; gap: 8px; }
+.posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.post-card-thumb { background: #fff; border: 1.5px solid var(--gold-brd); border-radius: 12px; padding: 16px 14px; cursor: pointer; transition: all .2s; display: flex; flex-direction: column; gap: 6px; text-align: center; box-shadow: 0 2px 8px rgba(180,110,0,.06); position: relative; overflow: hidden; }
+.post-card-thumb::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold-lt), var(--gold)); opacity: 0; transition: opacity .2s; }
+.post-card-thumb:hover { box-shadow: 0 6px 22px rgba(180,110,0,.2); transform: translateY(-3px); border-color: var(--gold-lt); }
+.post-card-thumb:hover::before { opacity: 1; }
+.pct-icon { font-size: 28px; }
+.pct-num { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: .8px; text-transform: uppercase; }
+.pct-title { font-size: 12.5px; font-weight: 600; color: var(--black); line-height: 1.35; }
+.pct-sub { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+.pct-lang { display: flex; justify-content: center; gap: 3px; margin-top: 4px; }
+.pct-lang span { font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 600; }
+.pct-lang .l-en { background: #e3f0ff; color: #1565c0; }
+.pct-lang .l-hi { background: #fff0e3; color: #b84800; }
+.pct-lang .l-od { background: #fff8e3; color: #8a6000; }
+.post-card-thumb.supervisor-card { border-color: var(--gold-lt); background: linear-gradient(135deg, #fffbf0, #fff); }
+
+/* Emergency contacts */
+.emerg-bar { background: linear-gradient(135deg, #1a0505, #2d0a0a); border: 1px solid rgba(184,16,42,.3); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.emerg-title { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px; color: #ff6b6b; letter-spacing: .8px; text-transform: uppercase; flex-shrink: 0; margin-right: 4px; }
+.emerg-contact { background: rgba(255,255,255,.06); border: 1px solid rgba(255,100,100,.2); border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
+.emerg-contact-name { font-size: 11px; color: #ccc; font-weight: 500; }
+.emerg-contact-num { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #ff8f8f; font-weight: 600; }
+
+/* POST VIEW */
+#view-post { animation: fadeIn .25s ease; }
+.post-nav-strip { background: #fff; border-bottom: 1px solid var(--gold-brd); display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; box-shadow: 0 1px 6px rgba(212,146,10,.1); }
+.post-nav-strip::-webkit-scrollbar { display: none; }
+.post-nav-btn { background: none; border: none; color: var(--muted); font-family: 'Rajdhani', sans-serif; font-size: 12.5px; font-weight: 600; padding: 10px 14px; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; transition: all .15s; letter-spacing: .3px; }
+.post-nav-btn:hover { color: var(--black); background: rgba(245,166,35,.06); }
+.post-nav-btn.active { color: var(--black); font-weight: 700; border-bottom-color: var(--gold-lt); background: rgba(245,166,35,.06); }
+.post-view-main { max-width: 1100px; margin: 0 auto; padding: 20px 14px 40px; }
+.post-hero { background: linear-gradient(135deg, var(--black) 0%, #272727 100%); border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+.post-hero-top { display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 24px 16px; gap: 16px; }
+.post-hero-badge { background: var(--gold-lt); color: var(--black); font-family: 'Rajdhani', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; margin-bottom: 6px; display: inline-block; }
+.post-hero h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(22px, 4vw, 30px); font-weight: 700; color: #fff; line-height: 1.15; }
+.post-hero-subtitle { font-size: 12px; color: #F5A623; margin-top: 4px; line-height: 1.5; }
+.post-hero-icon { font-size: 40px; opacity: .85; background: rgba(245,166,35,.1); border: 2px solid rgba(245,166,35,.2); border-radius: 12px; padding: 10px 14px; flex-shrink: 0; }
+.post-hero-stripe { height: 4px; background: linear-gradient(90deg, var(--gold-lt) 0%, var(--red) 60%, var(--gold-lt) 100%); }
+
+/* POST CONTACTS STRIP (shown inside each post) */
+.post-contacts-strip {
+  background: linear-gradient(135deg, #0a1628, #111c35);
+  border: 1px solid rgba(245,166,35,.2); border-radius: 0; padding: 10px 20px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.post-contacts-label { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: .8px; text-transform: uppercase; flex-shrink: 0; }
+.post-contact-chip { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.05); border: 1px solid rgba(245,166,35,.2); border-radius: 20px; padding: 4px 10px; }
+.post-contact-chip-name { font-size: 10px; color: #aaa; }
+.post-contact-chip-num { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #F5A623; font-weight: 600; }
+
+.post-body-wrap { background: #fff; border: 1px solid var(--gold-brd); border-top: none; border-radius: 0 0 var(--radius) var(--radius); display: grid; grid-template-columns: 1fr 180px; gap: 0; box-shadow: var(--shadow); }
+@media(max-width:680px){ .post-body-wrap { grid-template-columns: 1fr; } }
+.post-content-area { padding: 22px 20px; }
+.sec-block { margin-bottom: 22px; }
+.sec-label { display: inline-flex; align-items: center; gap: 6px; font-family: 'Rajdhani', sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: .8px; color: var(--gold); text-transform: uppercase; background: var(--surface2); border: 1px solid var(--gold-brd); border-radius: 6px; padding: 5px 12px; margin-bottom: 12px; }
+.instr-row { border: 1px solid var(--gold-brd); border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
+.instr-en { padding: 10px 14px; font-size: 14px; line-height: 1.55; color: #111; background: #fff; display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--gold-brd); }
+.instr-en.only { border-bottom: none; }
+.instr-hi { padding: 9px 14px; font-size: 13.5px; line-height: 1.7; color: #222; background: #fff8f0; display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--gold-brd); font-family: 'Noto Sans Devanagari', sans-serif; }
+.instr-od { padding: 9px 14px; font-size: 13px; line-height: 1.75; color: #222; background: #fffcf3; display: flex; align-items: flex-start; gap: 8px; font-family: 'Noto Sans Oriya', 'Tiro Oriya', sans-serif; }
+.instr-en::before, .instr-hi::before, .instr-od::before { content: "▸"; color: var(--gold-lt); flex-shrink: 0; margin-top: 2px; font-size: 11px; font-weight: 700; }
+body.l-en .instr-hi, body.l-en .instr-od { display: none !important; }
+body.l-en .instr-en { border-bottom: none !important; }
+body.l-hi .instr-od { display: none !important; }
+body.l-hi .instr-hi { border-bottom: none !important; }
+body.l-od .instr-hi { display: none !important; }
+body.l-od .instr-od { border-bottom: none !important; }
+.common-block { background: linear-gradient(135deg, var(--black) 0%, #252525 100%); border-radius: 10px; padding: 18px; margin-top: 18px; }
+.common-block .sec-label { color: var(--gold-lt); background: rgba(245,166,35,.1); border-color: rgba(245,166,35,.3); }
+.common-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+@media(max-width:600px){ .common-grid { grid-template-columns: 1fr; } }
+.common-item { background: rgba(255,255,255,.05); border: 1px solid rgba(245,166,35,.15); border-left: 3px solid var(--gold-lt); border-radius: 6px; padding: 8px 12px; }
+.common-item-en { font-size: 13px; line-height: 1.5; color: #ddd; }
+.common-item-hi { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 12.5px; line-height: 1.7; color: #ccc; margin-top: 2px; }
+.common-item-od { font-family: 'Noto Sans Oriya', sans-serif; font-size: 12px; line-height: 1.75; color: #bbb; margin-top: 2px; }
+body.l-en .common-item-hi, body.l-en .common-item-od { display: none; }
+body.l-hi .common-item-od { display: none; }
+body.l-od .common-item-hi { display: none; }
+.post-qr-side { border-left: 1px solid var(--gold-brd); background: var(--surface2); padding: 20px 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+@media(max-width:680px){ .post-qr-side { border-left: none; border-top: 1px solid var(--gold-brd); flex-direction: row; flex-wrap: wrap; justify-content: center; } }
+.qr-box { background: #fff; border: 2px solid var(--gold-brd); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 148px; }
+.qr-box-label { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .8px; color: var(--black); text-transform: uppercase; }
+.qr-box-sub { font-size: 10px; color: var(--muted); text-align: center; line-height: 1.35; }
+.qr-box-hint { font-size: 10px; color: var(--red); font-weight: 700; background: #fff0f2; padding: 3px 8px; border-radius: 6px; border: 1px solid #ffd0d8; width: 100%; text-align: center; }
+.post-pill { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--gold); background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.25); border-radius: 20px; padding: 3px 10px; text-align: center; }
+
+/* Post actions */
+.post-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.action-btn { font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 7px 16px; border-radius: 8px; border: 1.5px solid; cursor: pointer; transition: all .15s; }
+.action-btn-print { background: var(--gold-bg); border-color: var(--gold-brd); color: var(--black); }
+.action-btn-print:hover { background: #FEF0D4; border-color: var(--gold); }
+.action-btn-dl { background: #e8f5e9; border-color: #a5d6a7; color: #1b5e20; }
+.action-btn-share { background: #e3f0ff; border-color: #90caf9; color: #1a3a6a; }
+.action-btn-netlify { background: linear-gradient(135deg, #00ad9f, #0a8f83); border-color: #00ad9f; color: #fff; }
+.action-btn-word { background: linear-gradient(135deg, #1a5276, #154360); border-color: #1a5276; color: #fff; font-weight: 700; }
+.action-btn-word:hover { background: linear-gradient(135deg, #21618c, #1a6a9a); }
+.word-toast { position:fixed; bottom:24px; right:24px; background:#1a5276; color:#fff; font-family:"IBM Plex Sans",sans-serif; font-size:13px; font-weight:600; padding:12px 22px; border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,.25); z-index:9999; display:none; align-items:center; gap:10px; border-left:4px solid #F5A623; }
+.word-toast.show { display:flex; animation: slideInRight .3s ease; }
+@keyframes slideInRight { from { transform:translateX(80px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+.action-btn-netlify:hover { background: linear-gradient(135deg, #00c4b4, #009f94); }
+
+/* QR VIEW */
+.qr-main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+.qr-info-bar { background: #fff; border: 1.5px solid var(--gold-brd); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; font-size: 13px; color: #555; line-height: 1.65; }
+.print-all-btn { background: linear-gradient(90deg, var(--apar-gold), var(--apar-gold-dk)); color: #fff; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .5px; padding: 10px 24px; border: none; border-radius: 8px; cursor: pointer; margin-bottom: 22px; display: inline-flex; align-items: center; gap: 8px; transition: all .2s; }
+.print-all-btn:hover { opacity: .9; transform: translateY(-1px); }
+.qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.qr-print-card { background: #fff; border: 2px solid var(--gold-brd); border-radius: 12px; padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 2px 10px rgba(180,110,0,.08); }
+.qr-print-icon { font-size: 30px; }
+.qr-print-post { font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: .8px; text-transform: uppercase; }
+.qr-print-title { font-weight: 700; font-size: 14px; color: var(--black); line-height: 1.3; }
+.qr-print-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.qr-code-wrap { padding: 8px; background: #fff; border: 1.5px solid var(--gold-brd); border-radius: 8px; }
+.qr-print-url { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--muted); word-break: break-all; max-width: 180px; }
+.qr-print-hint { font-size: 11px; font-weight: 700; color: var(--red); background: #fff0f2; padding: 3px 10px; border-radius: 6px; border: 1px solid #ffd0d8; }
+
+/* NETLIFY EXPORT VIEW */
+#view-export { animation: fadeIn .3s ease; }
+.export-main { max-width: 900px; margin: 0 auto; padding: 24px 16px 40px; }
+.export-hero { background: linear-gradient(135deg, #0a1628, #0f2040); border-radius: 14px; padding: 24px; margin-bottom: 24px; display: flex; gap: 20px; align-items: center; }
+.export-hero-icon { font-size: 40px; }
+.export-hero h2 { font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.export-hero p { font-size: 13px; color: #8899aa; line-height: 1.6; }
+.netlify-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,173,159,.15); border: 1px solid rgba(0,173,159,.4); border-radius: 20px; padding: 3px 12px; font-size: 11px; font-weight: 700; color: #00c4b4; letter-spacing: .5px; margin-top: 8px; }
+.export-step { background: #fff; border: 1.5px solid var(--gold-brd); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.export-step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.step-num { width: 30px; height: 30px; background: var(--apar-gold); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+.step-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; color: var(--black); }
+.step-desc { font-size: 13px; color: #555; line-height: 1.6; margin-bottom: 12px; }
+.post-download-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.post-dl-btn { display: flex; align-items: center; gap: 10px; background: #FEF6E8; border: 1.5px solid var(--gold-brd); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: all .2s; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--black); }
+.post-dl-btn:hover { background: #FEF0D4; border-color: var(--gold); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(200,130,0,.15); }
+.post-dl-btn .dl-icon { font-size: 22px; }
+.post-dl-btn .dl-info { flex: 1; text-align: left; }
+.post-dl-btn .dl-num { font-size: 10px; color: var(--gold); letter-spacing: .5px; text-transform: uppercase; }
+.post-dl-btn .dl-title { font-size: 12px; line-height: 1.3; margin-top: 1px; }
+.download-all-btn { background: linear-gradient(135deg, var(--apar-gold), var(--apar-gold-dk)); color: #fff; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .5px; padding: 12px 28px; border: none; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: all .2s; margin-bottom: 16px; }
+.download-all-btn:hover { opacity: .9; transform: translateY(-1px); }
+.netlify-steps { display: flex; flex-direction: column; gap: 8px; }
+.netlify-step-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #444; line-height: 1.6; }
+.netlify-step-item .ns-num { background: var(--gold-bg); border: 1px solid var(--gold-brd); color: var(--gold); font-weight: 700; font-size: 11px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.netlify-link { color: #0070f3; text-decoration: underline; font-weight: 600; }
+.qr-generator-info { background: linear-gradient(135deg, #f0f8ff, #e8f4ff); border: 1.5px solid #90caf9; border-radius: 10px; padding: 16px; margin-top: 14px; }
+.qr-generator-info h4 { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700; color: #1565c0; margin-bottom: 8px; }
+.qr-gen-sites { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.qr-site-chip { background: #fff; border: 1.5px solid #90caf9; border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 600; color: #1565c0; cursor: pointer; transition: all .15s; }
+.qr-site-chip:hover { background: #1565c0; color: #fff; border-color: #1565c0; }
+
+/* ADMIN VIEW */
+.admin-header { background: linear-gradient(135deg, #1a0a30, #2d1654); padding: 24px; border-bottom: 3px solid #6c3db8; }
+.admin-header h2 { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.admin-header p { font-size: 13px; color: #aaa; }
+.admin-body { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+.admin-post-selector { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; padding: 14px; background: #fff; border: 1px solid var(--gold-brd); border-radius: 10px; }
+.admin-post-btn { background: #FEF6E8; border: 1.5px solid var(--gold-brd); color: var(--black); font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700; padding: 7px 16px; border-radius: 8px; cursor: pointer; transition: all .15s; }
+.admin-post-btn:hover { background: #FEF0D4; border-color: var(--gold); }
+.admin-post-btn.active { background: var(--apar-gold); border-color: var(--apar-gold-dk); color: #fff; }
+.admin-editor { background: #fff; border: 1px solid var(--gold-brd); border-radius: 12px; margin-bottom: 24px; overflow: hidden; box-shadow: var(--shadow); }
+.admin-editor-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--surface2); border-bottom: 1px solid var(--gold-brd); }
+.admin-editor-head h3 { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--black); }
+.edit-badge { background: #6c3db8; color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 12px; letter-spacing: .5px; }
+.admin-editor-body { padding: 18px; }
+.admin-instr-row { background: #fafafa; border: 1px solid #eee; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+.admin-instr-idx { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--surface2); border-bottom: 1px solid var(--gold-brd); font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .5px; }
+.admin-instr-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+@media(max-width:768px){ .admin-instr-fields { grid-template-columns: 1fr; } }
+.admin-field { padding: 10px; border-right: 1px solid #eee; }
+.admin-field:last-child { border-right: none; }
+.admin-field label { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 5px; letter-spacing: .5px; text-transform: uppercase; }
+.admin-field textarea, .admin-field input[type=text] { width: 100%; padding: 7px 10px; border: 1.5px solid #ddd; border-radius: 6px; font-size: 12.5px; line-height: 1.55; resize: vertical; background: #fff; color: var(--black); transition: border-color .15s; font-family: inherit; }
+.admin-field textarea:focus, .admin-field input[type=text]:focus { border-color: var(--gold); outline: none; }
+.hi-field { font-family: 'Noto Sans Devanagari', sans-serif; }
+.od-field { font-family: 'Noto Sans Oriya', 'Tiro Oriya', sans-serif; }
+.admin-save-bar { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: var(--surface2); border-top: 1px solid var(--gold-brd); flex-wrap: wrap; }
+.admin-save-btn { background: linear-gradient(135deg, var(--apar-gold), var(--apar-gold-dk)); color: #fff; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .3px; padding: 9px 22px; border: none; border-radius: 8px; cursor: pointer; transition: all .15s; }
+.admin-save-btn:hover { opacity: .9; }
+.admin-reset-btn { background: #fff; color: #c62828; border: 1.5px solid #ef9a9a; font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all .15s; }
+.admin-reset-btn:hover { background: #fff8f8; border-color: #c62828; }
+.admin-status { font-size: 12px; color: var(--green); font-weight: 600; opacity: 0; transition: opacity .3s; margin-left: 4px; }
+.admin-status.show { opacity: 1; }
+.admin-common-section { margin-top: 28px; }
+.admin-common-section h4 { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; color: var(--black); margin-bottom: 12px; }
+.admin-common-section h4 span { color: var(--muted); font-weight: 400; font-size: 13px; }
+
+/* PER-POST CONTACTS ADMIN SECTION */
+.post-contacts-admin {
+  background: linear-gradient(135deg, #0a1628, #111c35);
+  border-radius: 10px; padding: 20px; margin-top: 24px;
+}
+.post-contacts-admin .pca-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700;
+  color: var(--gold); margin-bottom: 4px; display: flex; align-items: center; gap: 8px;
+}
+.post-contacts-admin .pca-sub { font-size: 12px; color: #8899aa; margin-bottom: 16px; }
+.post-contacts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.pca-field { background: rgba(255,255,255,.07); border: 1px solid rgba(245,166,35,.2); border-radius: 8px; padding: 12px; }
+.pca-field label { display: block; font-size: 10px; font-weight: 700; color: #F5A623; margin-bottom: 6px; letter-spacing: .5px; text-transform: uppercase; }
+.pca-field input { width: 100%; background: rgba(255,255,255,.1); border: 1.5px solid rgba(245,166,35,.3); border-radius: 6px; color: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 8px 10px; outline: none; transition: border-color .15s; }
+.pca-field input:focus { border-color: var(--gold); }
+.pca-field input::placeholder { color: rgba(255,255,255,.3); }
+.pca-field .pca-hint { font-size: 10px; color: #667788; margin-top: 4px; }
+.pca-save-note { font-size: 11px; color: #8899aa; margin-top: 8px; }
+.pca-global-note { font-size: 11px; color: #8899aa; background: rgba(245,166,35,.08); border: 1px solid rgba(245,166,35,.15); border-radius: 6px; padding: 8px 12px; margin-top: 12px; }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
+.modal-overlay.open { display: flex; }
+.modal-box { background: #fff; border-radius: 16px; padding: 32px; width: 340px; max-width: 90vw; box-shadow: var(--shadow-lg); }
+.modal-box h3 { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--black); margin-bottom: 6px; }
+.modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.modal-field { margin-bottom: 14px; }
+.modal-field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; letter-spacing: .4px; text-transform: uppercase; }
+.modal-field input { width: 100%; padding: 10px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; transition: border-color .15s; }
+.modal-field input:focus { border-color: var(--gold); outline: none; }
+.modal-login-btn { width: 100%; background: linear-gradient(135deg, #4a1a8a, #6c3db8); color: #fff; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px; padding: 11px; border: none; border-radius: 10px; cursor: pointer; margin-top: 6px; letter-spacing: .3px; transition: all .15s; }
+.modal-login-btn:hover { opacity: .9; }
+.modal-error { background: #fff0f0; border: 1px solid #ffcdd2; border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #c62828; margin-top: 10px; display: none; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ══════════════════════════════════════════════════════════
+   QR CODE GENERATOR — Professional Dashboard Section
+══════════════════════════════════════════════════════════ */
+#view-qrgen { animation: fadeIn .3s ease; }
+
+.qrgen-hero {
+  background: linear-gradient(135deg, #0d0d1a 0%, #1a1228 50%, #0a1628 100%);
+  padding: 32px 24px 28px; position: relative; overflow: hidden;
+}
+.qrgen-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 70% 50%, rgba(245,166,35,.08) 0%, transparent 60%),
+              repeating-linear-gradient(60deg, transparent, transparent 30px, rgba(245,166,35,.018) 30px, rgba(245,166,35,.018) 60px);
+}
+.qrgen-hero::after {
+  content: ''; position: absolute; top: -60px; right: -60px; width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(245,166,35,.12) 0%, transparent 65%);
+  border-radius: 50%;
+}
+.qrgen-hero-inner { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+.qrgen-hero-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(245,166,35,.15); border: 1px solid rgba(245,166,35,.35);
+  border-radius: 20px; padding: 5px 16px; font-size: 10px; font-weight: 700;
+  color: var(--gold); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 14px;
+}
+.qrgen-hero-badge .badge-dot {
+  width: 6px; height: 6px; background: var(--gold); border-radius: 50%;
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:.5; transform:scale(.7); }
+}
+.qrgen-hero h1 {
+  font-family: 'Rajdhani', sans-serif; font-size: clamp(24px,5vw,38px);
+  font-weight: 700; color: #fff; line-height: 1.15; margin-bottom: 6px;
+}
+.qrgen-hero h1 span { color: var(--gold); }
+.qrgen-hero p { font-size: 13px; color: #8899aa; line-height: 1.6; max-width: 600px; }
+.qrgen-hero-stripe { height: 3px; background: linear-gradient(90deg, var(--gold), var(--red), var(--gold)); }
+
+.qrgen-main { max-width: 1200px; margin: 0 auto; padding: 28px 16px 60px; }
+
+/* ── PLATFORM CHIPS ── */
+.qrgen-platform-bar {
+  background: #fff; border: 1.5px solid var(--gold-brd); border-radius: 12px;
+  padding: 16px 20px; margin-bottom: 24px; box-shadow: var(--shadow);
+}
+.qrgen-platform-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.qrgen-platform-title::after {
+  content: ''; flex: 1; height: 1px; background: var(--gold-brd);
+}
+.platform-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.platform-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--gold-bg); border: 1.5px solid var(--gold-brd);
+  border-radius: 10px; padding: 8px 14px; cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; font-weight: 600;
+  color: var(--black); transition: all .2s; text-decoration: none;
+}
+.platform-chip:hover { border-color: var(--gold); background: #FEF0D4; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(200,130,0,.15); }
+.platform-chip .pc-icon { font-size: 18px; }
+.platform-chip .pc-label { display: flex; flex-direction: column; }
+.platform-chip .pc-name { font-size: 12.5px; font-weight: 700; color: var(--black); }
+.platform-chip .pc-url { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted); }
+.platform-chip.netlify { border-color: rgba(0,173,159,.4); background: #f0faf9; }
+.platform-chip.netlify:hover { background: #00ad9f; border-color: #00ad9f; color: #fff; }
+.platform-chip.netlify:hover .pc-name, .platform-chip.netlify:hover .pc-url { color: #fff; }
+.platform-chip.vercel { border-color: #ccc; background: #fafafa; }
+.platform-chip.vercel:hover { background: #000; border-color: #000; color: #fff; }
+.platform-chip.vercel:hover .pc-name, .platform-chip.vercel:hover .pc-url { color: #fff; }
+.platform-chip.ghpages { border-color: rgba(36,41,47,.3); background: #f5f5f5; }
+.platform-chip.ghpages:hover { background: #24292f; border-color: #24292f; color: #fff; }
+.platform-chip.ghpages:hover .pc-name, .platform-chip.ghpages:hover .pc-url { color: #fff; }
+.platform-chip.custom { border-color: rgba(245,166,35,.5); }
+.platform-chip.custom:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+.platform-chip.custom:hover .pc-name, .platform-chip.custom:hover .pc-url { color: #fff; }
+
+/* ── MAIN GRID ── */
+.qrgen-grid { display: grid; grid-template-columns: 1fr 360px; gap: 20px; align-items: start; }
+@media(max-width:900px){ .qrgen-grid { grid-template-columns: 1fr; } }
+
+/* ── INPUT PANEL ── */
+.qrgen-input-panel {
+  background: #fff; border: 1.5px solid var(--gold-brd); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow);
+}
+.qrgen-panel-head {
+  background: linear-gradient(135deg, var(--black), #2a2a2a);
+  padding: 18px 22px; display: flex; align-items: center; gap: 12px;
+}
+.qrgen-panel-head-icon {
+  width: 36px; height: 36px; background: rgba(245,166,35,.15);
+  border: 1.5px solid rgba(245,166,35,.3); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.qrgen-panel-head h3 {
+  font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 700; color: #fff;
+}
+.qrgen-panel-head p { font-size: 11px; color: #8899aa; margin-top: 1px; }
+.qrgen-panel-body { padding: 22px; }
+
+/* URL Input */
+.url-input-wrap {
+  position: relative; margin-bottom: 16px;
+}
+.url-input-label {
+  font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: .8px; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.url-input-label .req { color: var(--red); }
+.url-input-field {
+  width: 100%; padding: 13px 110px 13px 42px;
+  border: 2px solid var(--gold-brd); border-radius: 10px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--black);
+  background: var(--gold-bg); outline: none; transition: all .2s;
+}
+.url-input-field:focus { border-color: var(--gold); background: #fff; box-shadow: 0 0 0 3px rgba(245,166,35,.12); }
+.url-input-field.error { border-color: var(--red); background: #fff8f8; box-shadow: 0 0 0 3px rgba(200,16,46,.08); }
+.url-input-field.valid { border-color: var(--green); background: #f0fff6; }
+.url-input-icon {
+  position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  font-size: 16px; pointer-events: none;
+}
+.url-paste-btn {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: var(--gold-bg); border: 1.5px solid var(--gold-brd);
+  color: var(--black); font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 6px;
+  cursor: pointer; transition: all .15s; letter-spacing: .3px;
+}
+.url-paste-btn:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+.url-validation-msg {
+  font-size: 11px; margin-top: 6px; padding: 5px 10px; border-radius: 6px;
+  display: none; align-items: center; gap: 6px;
+}
+.url-validation-msg.show { display: flex; }
+.url-validation-msg.err { background: #fff0f2; border: 1px solid #ffd0d8; color: var(--red); }
+.url-validation-msg.ok { background: #f0fff6; border: 1px solid #a5d6a7; color: var(--green); }
+.url-validation-msg.warn { background: #fffbf0; border: 1px solid var(--gold-brd); color: #8a6000; }
+
+/* Buttons Row */
+.qrgen-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.qrgen-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; font-weight: 600;
+  padding: 9px 18px; border-radius: 9px; border: 1.5px solid; cursor: pointer;
+  transition: all .2s; letter-spacing: .2px; white-space: nowrap;
+}
+.qrgen-btn-primary {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dk, #E09415));
+  border-color: var(--gold-dk, #E09415); color: #fff; font-size: 13.5px; font-weight: 700;
+  padding: 11px 22px;
+}
+.qrgen-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(245,166,35,.35); }
+.qrgen-btn-primary:active { transform: none; }
+.qrgen-btn-update { background: #e8f0ff; border-color: #90caf9; color: #1a3a6a; }
+.qrgen-btn-update:hover { background: #1a3a6a; border-color: #1a3a6a; color: #fff; }
+.qrgen-btn-dl { background: #e8f5e9; border-color: #a5d6a7; color: #1b5e20; }
+.qrgen-btn-dl:hover { background: #1b5e20; border-color: #1b5e20; color: #fff; }
+.qrgen-btn-copy { background: var(--gold-bg); border-color: var(--gold-brd); color: var(--black); }
+.qrgen-btn-copy:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
+.qrgen-btn:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+
+/* Loading spinner */
+.qrgen-spinner {
+  width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin .6s linear infinite; display: none;
+}
+.qrgen-spinner.show { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Success toast */
+.qrgen-success-toast {
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, #f0fff6, #e8faf0);
+  border: 1.5px solid #a5d6a7; border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 16px;
+  opacity: 0; transform: translateY(-4px);
+  transition: all .3s ease; pointer-events: none;
+}
+.qrgen-success-toast.show { opacity: 1; transform: none; pointer-events: auto; }
+.toast-icon { font-size: 20px; }
+.toast-text strong { display: block; font-size: 13px; font-weight: 700; color: #1b5e20; }
+.toast-text span { font-size: 11px; color: #4caf50; }
+.toast-close { margin-left: auto; background: none; border: none; cursor: pointer; font-size: 16px; color: #888; padding: 0 4px; }
+
+/* Customization Panel */
+.qrgen-custom-panel {
+  background: var(--gold-bg); border: 1px solid var(--gold-brd);
+  border-radius: 10px; padding: 16px; margin-bottom: 16px;
+}
+.qrgen-custom-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: .8px; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+}
+.custom-toggle {
+  font-size: 10px; font-weight: 600; color: var(--gold); cursor: pointer;
+  background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.3);
+  border-radius: 10px; padding: 2px 9px; transition: all .15s;
+}
+.custom-toggle:hover { background: var(--gold); color: #fff; }
+.qrgen-custom-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media(max-width:500px){ .qrgen-custom-grid { grid-template-columns: 1fr 1fr; } }
+.custom-field label {
+  display: block; font-size: 10px; font-weight: 700; color: var(--muted);
+  margin-bottom: 5px; letter-spacing: .4px; text-transform: uppercase;
+}
+.custom-field input[type=color] {
+  width: 100%; height: 36px; padding: 2px 4px;
+  border: 1.5px solid var(--gold-brd); border-radius: 7px;
+  background: #fff; cursor: pointer;
+}
+.custom-field input[type=number], .custom-field select {
+  width: 100%; padding: 7px 10px; border: 1.5px solid var(--gold-brd);
+  border-radius: 7px; background: #fff; font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px; color: var(--black); outline: none;
+}
+.custom-field input[type=number]:focus, .custom-field select:focus { border-color: var(--gold); }
+
+/* Logo upload */
+.logo-upload-area {
+  border: 2px dashed var(--gold-brd); border-radius: 8px; padding: 10px;
+  text-align: center; cursor: pointer; transition: all .2s; background: #fff;
+}
+.logo-upload-area:hover { border-color: var(--gold); background: #fffbf0; }
+.logo-upload-area input { display: none; }
+.logo-upload-area .lup-text { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.logo-upload-area .lup-icon { font-size: 20px; margin-bottom: 3px; }
+.logo-preview-thumb { width: 40px; height: 40px; object-fit: contain; border-radius: 4px; }
+
+/* ── QR PREVIEW PANEL ── */
+.qrgen-preview-panel {
+  background: #fff; border: 1.5px solid var(--gold-brd); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow); position: sticky; top: 88px;
+}
+.preview-panel-head {
+  background: var(--gold); padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.preview-panel-head h4 {
+  font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: 8px;
+}
+.preview-scan-badge {
+  font-size: 10px; font-weight: 700; color: var(--gold);
+  background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4);
+  border-radius: 10px; padding: 2px 9px; letter-spacing: .5px;
+}
+.preview-panel-body { padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.qr-preview-frame {
+  background: #fff; border: 2px solid var(--gold-brd); border-radius: 14px;
+  padding: 18px; width: 220px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  box-shadow: 0 4px 20px rgba(180,110,0,.12); position: relative; overflow: hidden;
+}
+.qr-preview-frame::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--red));
+}
+.qr-preview-logo { font-family: 'Rajdhani', sans-serif; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .5px; }
+.qr-preview-canvas-wrap {
+  width: 180px; height: 180px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+#qrPreviewCanvas { width: 180px; height: 180px; }
+.qr-loading-overlay {
+  position: absolute; inset: 0; background: rgba(255,255,255,.92);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; gap: 8px; border-radius: 8px;
+}
+.qr-loading-overlay.show { display: flex; }
+.qr-loading-ring {
+  width: 40px; height: 40px; border: 3px solid var(--gold-brd);
+  border-top-color: var(--gold); border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+.qr-loading-text { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+.qr-empty-state {
+  width: 180px; height: 180px; background: var(--gold-bg);
+  border: 2px dashed var(--gold-brd); border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center; padding: 10px;
+}
+.qr-empty-icon { font-size: 40px; opacity: .4; }
+.qr-empty-text { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.qr-preview-url {
+  font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--muted);
+  word-break: break-all; text-align: center; max-width: 180px; line-height: 1.4;
+}
+.qr-preview-apar { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; color: var(--black); letter-spacing: 1px; }
+
+/* Stats Bar */
+.qrgen-stats-bar {
+  width: 100%; display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; padding: 0 22px 18px;
+}
+.qrgen-stat {
+  background: var(--gold-bg); border: 1px solid var(--gold-brd); border-radius: 8px;
+  padding: 10px 12px; text-align: center;
+}
+.qrgen-stat-val { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--gold); line-height: 1; }
+.qrgen-stat-lbl { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; }
+
+/* History Panel */
+.qrgen-history {
+  background: #fff; border: 1.5px solid var(--gold-brd); border-radius: 14px;
+  overflow: hidden; box-shadow: var(--shadow); margin-top: 20px;
+}
+.qrgen-history-head {
+  background: var(--surface2); border-bottom: 1px solid var(--gold-brd);
+  padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+}
+.qrgen-history-head h4 {
+  font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: var(--black);
+  display: flex; align-items: center; gap: 8px;
+}
+.history-clear-btn {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  background: none; border: 1px solid var(--gold-brd); border-radius: 8px;
+  padding: 4px 10px; cursor: pointer; transition: all .15s;
+}
+.history-clear-btn:hover { background: #fff0f2; border-color: #ef9a9a; color: var(--red); }
+.qrgen-history-list { padding: 12px 16px; max-height: 280px; overflow-y: auto; }
+.history-empty {
+  text-align: center; padding: 24px; font-size: 12px; color: var(--muted);
+}
+.history-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border: 1px solid var(--gold-brd); border-radius: 8px;
+  margin-bottom: 8px; cursor: pointer; transition: all .15s; background: var(--gold-bg);
+}
+.history-item:hover { border-color: var(--gold); background: #FEF0D4; transform: translateX(3px); }
+.history-item-qr { width: 40px; height: 40px; border-radius: 5px; border: 1px solid var(--gold-brd); background: #fff; flex-shrink: 0; }
+.history-item-info { flex: 1; min-width: 0; }
+.history-item-url { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.history-item-time { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.history-item-use { font-size: 10px; font-weight: 700; color: var(--gold); background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.25); border-radius: 6px; padding: 3px 8px; flex-shrink: 0; }
+
+/* Scan counter toggle */
+.scan-counter-note {
+  background: linear-gradient(135deg, #f0f8ff, #e8f4ff);
+  border: 1.5px solid #90caf9; border-radius: 10px; padding: 14px 16px;
+  margin-top: 4px;
+}
+.scan-counter-note h5 {
+  font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700;
+  color: #1565c0; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;
+}
+.scan-counter-note p { font-size: 11.5px; color: #1e3a6a; line-height: 1.6; }
+
+@media(max-width:520px){
+  .topbar-search { display: none; }
+  .topbar-actions { gap: 6px; }
+  .topbar-btn { padding: 4px 9px; font-size: 10px; }
+  .posts-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media print {
+  .topbar, .post-nav-strip, .post-actions, .post-qr-side { display: none; }
+  .post-body-wrap { grid-template-columns: 1fr; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body class="l-all">
+
+<nav class="topbar" id="mainTopbar">
+  <div class="topbar-brand" onclick="goHome()">
+    <svg width="180" height="52" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" style="height:48px;width:auto;display:block;">
+      <polygon points="14,2  22,10 14,18  6,10"  fill="#F5A623"/>
+      <polygon points="34,2  42,10 34,18 26,10"  fill="#F5A623"/>
+      <polygon points="14,20 22,28 14,36  6,28"  fill="#F5A623"/>
+      <polygon points="34,20 42,28 34,36 26,28"  fill="#F5A623"/>
+      <polygon points="14,38 22,46 14,54  6,46"  fill="#F5A623"/>
+      <rect x="24" y="40" width="13" height="13" fill="#C8102E"/>
+      <text x="56" y="46" font-family="'IBM Plex Sans','Inter','Arial Black',Arial,sans-serif" font-weight="900" font-size="34" fill="#1A1A1A" letter-spacing="-1">APAR</text>
+      <text x="57" y="59" font-family="'IBM Plex Sans','Inter',Arial,sans-serif" font-weight="400" font-size="9.5" fill="#6B6B6B" letter-spacing="0.1">Tomorrow's solutions today</text>
+    </svg>
+    <div style="width:1px;height:36px;background:#E0C080;margin:0 4px;"></div>
+    <span>Security Post Orders<span class="topbar-brand-sub">Jharsuguda Plant · Security</span></span>
+  </div>
+  <div class="topbar-search" onclick="openSearchDrop()">
+    <span style="color:var(--apar-grey);font-size:14px;">🔍</span>
+    <input type="text" id="globalSearch" placeholder="Search post or instructions…" oninput="filterSearch(this.value)" onfocus="openSearchDrop()" autocomplete="off">
+  </div>
+  <div class="topbar-actions">
+    <div class="lang-pills" id="langPills">
+      <button class="lang-pill" onclick="setLang('en')">EN</button>
+      <button class="lang-pill" onclick="setLang('hi')">HI</button>
+      <button class="lang-pill" onclick="setLang('od')">OD</button>
+      <button class="lang-pill active" onclick="setLang('all')">ALL</button>
+    </div>
+    <button class="topbar-btn" onclick="showView('qr');setTimeout(buildQRView,100)">📱 QR</button>
+    <button class="topbar-btn" onclick="showView('qrgen')" style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-color:#F5A623;color:#F5A623;font-weight:700;">⚡ QR Gen</button>
+    <button class="topbar-btn" onclick="showView('export')" style="background:#e8f9f8;border-color:#a0d9d5;color:#0a6e68;">🌐 Export</button>
+    <button class="topbar-btn admin-btn" id="adminNavBtn" onclick="adminAccess()">🔒 Admin</button>
+    <div class="topbar-clock" id="topClock"></div>
+  </div>
+</nav>
+
+<div class="search-dropdown" id="searchDrop" onclick="event.stopPropagation()"></div>
+
+<!-- HOME VIEW -->
+<div class="view active" id="view-home">
+  <div class="home-hero">
+    <div class="home-hero-badge">🏭 APAR Industries Ltd</div>
+    <h1>Security Post <span>Orders</span><br>Management System</h1>
+    <p>Jharsuguda Plant, Raghunathpali, Odisha &nbsp;·&nbsp; EN / HI / OD Trilingual</p>
+  </div>
+  <div class="home-hero-stripe"></div>
+  <div class="home-main">
+    <div class="emerg-bar">
+      <div class="emerg-title">🚨 Emergency Contacts</div>
+      <div class="emerg-contact"><div><div class="emerg-contact-name">Security Control Room</div><div class="emerg-contact-num" id="ec-scr">+91-XXXX-XXXXXX</div></div></div>
+      <div class="emerg-contact"><div><div class="emerg-contact-name">Fire &amp; Safety</div><div class="emerg-contact-num" id="ec-fire">+91-XXXX-XXXXXX</div></div></div>
+      <div class="emerg-contact"><div><div class="emerg-contact-name">Plant Medical</div><div class="emerg-contact-num" id="ec-med">+91-XXXX-XXXXXX</div></div></div>
+      <div class="emerg-contact"><div><div class="emerg-contact-name">Security Supervisor</div><div class="emerg-contact-num" id="ec-sup">+91-XXXX-XXXXXX</div></div></div>
+    </div>
+    <div class="home-section-title">📍 Security Posts — Click to View Post Orders</div>
+    <div class="posts-grid" id="postsGrid"></div>
+    <div class="home-section-title" style="margin-top:8px;">📖 Quick Guide</div>
+    <div style="background:#fff;border:1px solid var(--gold-brd);border-radius:10px;padding:16px 20px;font-size:13px;color:#555;line-height:1.7;box-shadow:var(--shadow);">
+      <strong style="color:var(--black);">How to use this system:</strong><br>
+      1. Click any Post Card above to view that Post Order with full trilingual instructions.<br>
+      2. Use <strong>🌐 Export</strong> button to download individual HTML pages per post — upload to Netlify for live URLs.<br>
+      3. Generate QR codes from the Netlify URLs using any free QR generator — guards scan once to open their post.<br>
+      4. Use <strong>📱 QR</strong> button to print QR codes linking back to this main system (hash-based navigation).<br>
+      5. Use <strong>EN / HI / OD / ALL</strong> language toggles to switch between languages.<br>
+      6. Admins click <strong>🔒 Admin</strong> to edit instructions AND update contact numbers per post — changes sync everywhere.
+    </div>
+  </div>
+</div>
+
+<!-- POST VIEW -->
+<div class="view" id="view-post">
+  <nav class="post-nav-strip" id="postNavStrip"></nav>
+  <div class="post-view-main">
+    <div class="post-actions">
+      <button class="action-btn action-btn-print" onclick="window.print()">🖨️ Print</button>
+      <button class="action-btn action-btn-word" onclick="saveAsWord()">📄 Save Word</button>
+      <button class="action-btn action-btn-share" onclick="sharePost()">🔗 Copy Link</button>
+      <button class="action-btn action-btn-netlify" onclick="downloadSinglePostPage()">🌐 Download HTML Page</button>
+    </div>
+    <div id="postRenderArea"></div>
+  </div>
+</div>
+
+<!-- QR VIEW -->
+<div class="view" id="view-qr">
+  <div class="qr-main">
+    <div class="qr-info-bar">
+      <strong>QR Code Print Sheet</strong> — Print this page and place each QR code at the respective security post.<br>
+      Scanning opens that post's instructions on any smartphone — no app or login needed.<br>
+      Base URL: <strong id="baseUrlDisplay"></strong>
+    </div>
+    <button class="print-all-btn" onclick="window.print()">🖨️ Print All QR Codes</button>
+    <div class="qr-grid" id="qrGrid"></div>
+  </div>
+</div>
+
+<!-- EXPORT / NETLIFY VIEW -->
+<div class="view" id="view-export">
+  <div class="export-main">
+    <div class="export-hero">
+      <div class="export-hero-icon">🌐</div>
+      <div>
+        <h2>Export Post Pages for Netlify</h2>
+        <p>Download standalone HTML pages for each security post. Upload to Netlify to get a permanent URL. Then paste that URL into any QR code generator to create scannable QR codes for each post.</p>
+        <div class="netlify-badge">✦ Works with Netlify, GitHub Pages, any static host</div>
+      </div>
+    </div>
+
+    <div class="export-step">
+      <div class="export-step-header"><div class="step-num">1</div><div class="step-title">Download Individual Post HTML Pages</div></div>
+      <div class="step-desc">Each file is a complete, self-contained HTML page with the APAR logo, your current contact numbers, and all trilingual instructions. Download each one individually or all at once.</div>
+      <button class="download-all-btn" onclick="downloadAllPostPages()">⬇️ Download All Post Pages (ZIP)</button>
+      <div class="post-download-grid" id="exportPostGrid"></div>
+    </div>
+
+    <div class="export-step">
+      <div class="export-step-header"><div class="step-num">2</div><div class="step-title">Upload to Netlify (Free)</div></div>
+      <div class="step-desc">Go to <a href="https://netlify.com" target="_blank" class="netlify-link">netlify.com</a> → Sign up free → Drag & drop your downloaded HTML files → Get live URLs like <code style="background:#f5f5f5;padding:2px 6px;border-radius:4px;font-size:12px;">https://your-site.netlify.app/post1.html</code></div>
+      <div class="netlify-steps">
+        <div class="netlify-step-item"><div class="ns-num">1</div>Visit <a href="https://app.netlify.com/drop" target="_blank" class="netlify-link">app.netlify.com/drop</a> — no account needed for quick deploy</div>
+        <div class="netlify-step-item"><div class="ns-num">2</div>Create a folder on your computer, paste all downloaded HTML files inside it</div>
+        <div class="netlify-step-item"><div class="ns-num">3</div>Drag & drop that folder to the Netlify Drop page</div>
+        <div class="netlify-step-item"><div class="ns-num">4</div>You'll get a URL like <code style="background:#e8f0ff;padding:1px 5px;border-radius:3px;font-size:11px;">https://abc123.netlify.app</code> — each post is accessible at <code style="background:#e8f0ff;padding:1px 5px;border-radius:3px;font-size:11px;">/post1.html</code>, <code style="background:#e8f0ff;padding:1px 5px;border-radius:3px;font-size:11px;">/post2.html</code> etc.</div>
+        <div class="netlify-step-item"><div class="ns-num">5</div>Copy each post's URL and use it to generate QR codes in the next step</div>
+      </div>
+    </div>
+
+    <div class="export-step">
+      <div class="export-step-header"><div class="step-num">3</div><div class="step-title">Generate QR Codes from Your Post URLs</div></div>
+      <div class="step-desc">Paste each Netlify post URL into a free QR code generator. Download the QR image and print or laminate it for the post location.</div>
+      <div class="qr-generator-info">
+        <h4>📱 Recommended Free QR Code Generators</h4>
+        <p style="font-size:12px;color:#555;">Click any site below to open it. Paste your post URL, generate QR, download PNG.</p>
+        <div class="qr-gen-sites">
+          <div class="qr-site-chip" onclick="window.open('https://qr.io','_blank')">🔲 qr.io</div>
+          <div class="qr-site-chip" onclick="window.open('https://www.qrcode-monkey.com','_blank')">🔲 QRCode Monkey</div>
+          <div class="qr-site-chip" onclick="window.open('https://qrcodegenerator.com','_blank')">🔲 QRCodeGenerator</div>
+          <div class="qr-site-chip" onclick="window.open('https://www.the-qrcode-generator.com','_blank')">🔲 The QR Code Generator</div>
+          <div class="qr-site-chip" onclick="window.open('https://goqr.me','_blank')">🔲 goQR.me</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR CODE GENERATOR VIEW -->
+<div class="view" id="view-qrgen">
+
+  <!-- Hero -->
+  <div class="qrgen-hero">
+    <div class="qrgen-hero-inner">
+      <div class="qrgen-hero-badge">
+        <div class="badge-dot"></div>
+        ⚡ QR Code Generator — APAR Industries
+      </div>
+      <h1>Generate <span>QR Codes</span><br>for Live Application URLs</h1>
+      <p>Paste any live hosted URL — from Netlify, Vercel, GitHub Pages, or your own server. Instantly generate, customize, and download print-ready QR codes for your security posts.</p>
+    </div>
+  </div>
+  <div class="qrgen-hero-stripe"></div>
+
+  <div class="qrgen-main">
+
+    <!-- Deployment Platform Chips -->
+    <div class="qrgen-platform-bar">
+      <div class="qrgen-platform-title">🚀 Supported Deployment Platforms — Click to open</div>
+      <div class="platform-chips">
+        <a class="platform-chip netlify" href="https://app.netlify.com/drop" target="_blank">
+          <div class="pc-icon">🟢</div>
+          <div class="pc-label"><div class="pc-name">Netlify Drop</div><div class="pc-url">app.netlify.com/drop</div></div>
+        </a>
+        <a class="platform-chip vercel" href="https://vercel.com/new" target="_blank">
+          <div class="pc-icon">▲</div>
+          <div class="pc-label"><div class="pc-name">Vercel</div><div class="pc-url">vercel.com/new</div></div>
+        </a>
+        <a class="platform-chip ghpages" href="https://pages.github.com" target="_blank">
+          <div class="pc-icon">🐙</div>
+          <div class="pc-label"><div class="pc-name">GitHub Pages</div><div class="pc-url">pages.github.com</div></div>
+        </a>
+        <a class="platform-chip custom" href="https://tiiny.host" target="_blank">
+          <div class="pc-icon">⚡</div>
+          <div class="pc-label"><div class="pc-name">Tiiny Host</div><div class="pc-url">tiiny.host — instant free host</div></div>
+        </a>
+        <div class="platform-chip custom" style="cursor:default;opacity:.7;">
+          <div class="pc-icon">🌐</div>
+          <div class="pc-label"><div class="pc-name">Any Live URL</div><div class="pc-url">https://your-domain.com/…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Two-Column Grid -->
+    <div class="qrgen-grid">
+
+      <!-- LEFT: Input + Controls -->
+      <div>
+        <div class="qrgen-input-panel">
+          <div class="qrgen-panel-head">
+            <div class="qrgen-panel-head-icon">🔗</div>
+            <div>
+              <h3>Enter Application URL</h3>
+              <p>Paste your live hosted URL to generate a scannable QR code</p>
+            </div>
+          </div>
+          <div class="qrgen-panel-body">
+
+            <!-- Success Toast -->
+            <div class="qrgen-success-toast" id="qrSuccessToast">
+              <div class="toast-icon">✅</div>
+              <div class="toast-text">
+                <strong>QR Code Updated Successfully</strong>
+                <span id="qrToastSub">Ready to download and print</span>
+              </div>
+              <button class="toast-close" onclick="hideToast()">✕</button>
+            </div>
+
+            <!-- URL Input -->
+            <div class="url-input-wrap">
+              <div class="url-input-label">
+                Application URL <span class="req">*</span>
+              </div>
+              <div style="position:relative;">
+                <span class="url-input-icon">🔗</span>
+                <input
+                  type="url"
+                  id="qrUrlInput"
+                  class="url-input-field"
+                  placeholder="Enter or Paste Live Application URL"
+                  oninput="onUrlChange()"
+                  onpaste="setTimeout(onUrlChange,50)"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button class="url-paste-btn" onclick="pasteFromClipboard()">📋 Paste</button>
+              </div>
+              <div class="url-validation-msg" id="urlValidMsg"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="qrgen-btn-row">
+              <button class="qrgen-btn qrgen-btn-primary" id="generateBtn" onclick="generateQR()">
+                <div class="qrgen-spinner" id="genSpinner"></div>
+                <span id="generateBtnTxt">⚡ Generate QR Code</span>
+              </button>
+              <button class="qrgen-btn qrgen-btn-update" id="updateBtn" onclick="updateQR()" disabled>
+                🔄 Update QR
+              </button>
+              <button class="qrgen-btn qrgen-btn-dl" id="downloadBtn" onclick="downloadQR()" disabled>
+                ⬇️ Download QR
+              </button>
+              <button class="qrgen-btn qrgen-btn-copy" id="copyUrlBtn" onclick="copyUrl()" disabled>
+                📋 Copy URL
+              </button>
+            </div>
+
+            <!-- Customization Panel -->
+            <div class="qrgen-custom-panel">
+              <div class="qrgen-custom-title">
+                🎨 QR Customization
+                <span class="custom-toggle" onclick="toggleCustomPanel()">▼ Expand</span>
+              </div>
+              <div id="customPanelBody" style="display:none;">
+                <div class="qrgen-custom-grid">
+                  <div class="custom-field">
+                    <label>QR Color</label>
+                    <input type="color" id="qrColor" value="#1A1A1A" oninput="liveUpdateQR()">
+                  </div>
+                  <div class="custom-field">
+                    <label>Background</label>
+                    <input type="color" id="qrBgColor" value="#FFFFFF" oninput="liveUpdateQR()">
+                  </div>
+                  <div class="custom-field">
+                    <label>Size (px)</label>
+                    <input type="number" id="qrSize" value="280" min="128" max="512" step="32" oninput="liveUpdateQR()">
+                  </div>
+                  <div class="custom-field">
+                    <label>Error Level</label>
+                    <select id="qrEcc" onchange="liveUpdateQR()">
+                      <option value="L">L — Low (7%)</option>
+                      <option value="M" selected>M — Medium (15%)</option>
+                      <option value="Q">Q — Quartile (25%)</option>
+                      <option value="H">H — High (30%)</option>
+                    </select>
+                  </div>
+                  <div class="custom-field">
+                    <label>Corner Style</label>
+                    <select id="qrStyle" onchange="liveUpdateQR()">
+                      <option value="square">Square</option>
+                      <option value="rounded">Rounded</option>
+                    </select>
+                  </div>
+                  <div class="custom-field">
+                    <label>Margin</label>
+                    <input type="number" id="qrMargin" value="4" min="0" max="10" oninput="liveUpdateQR()">
+                  </div>
+                </div>
+                <!-- Logo Upload -->
+                <div style="margin-top:12px;">
+                  <div class="url-input-label">Company Logo (optional — overlaid on QR)</div>
+                  <div class="logo-upload-area" onclick="document.getElementById('logoUpload').click()">
+                    <input type="file" id="logoUpload" accept="image/*" onchange="handleLogoUpload(event)">
+                    <div id="logoDisplay">
+                      <div class="lup-icon">🏢</div>
+                      <div class="lup-text">Click to upload company logo<br><span style="color:var(--gold);font-weight:600;">PNG/SVG recommended</span></div>
+                    </div>
+                  </div>
+                </div>
+                <button class="qrgen-btn qrgen-btn-copy" style="margin-top:10px;font-size:11px;padding:6px 14px;" onclick="resetCustomization()">↺ Reset Defaults</button>
+              </div>
+            </div>
+
+            <!-- Scan Counter Info -->
+            <div class="scan-counter-note">
+              <h5>📊 About QR Scan Tracking</h5>
+              <p>Static QR codes encode the URL directly — no tracking by default. To count scans, deploy your app via <strong>Netlify Analytics</strong>, <strong>Vercel Analytics</strong>, or use a URL shortener like <a href="https://bit.ly" target="_blank" style="color:#1565c0;font-weight:600;">bit.ly</a> or <a href="https://rebrandly.com" target="_blank" style="color:#1565c0;font-weight:600;">Rebrandly</a> that tracks clicks. Paste the shortened URL here for scan-count-aware QR codes.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- QR History -->
+        <div class="qrgen-history">
+          <div class="qrgen-history-head">
+            <h4>🕘 QR History <span id="historyCount" style="font-size:12px;font-weight:400;color:var(--muted);">(0)</span></h4>
+            <button class="history-clear-btn" onclick="clearHistory()">🗑 Clear All</button>
+          </div>
+          <div class="qrgen-history-list" id="historyList">
+            <div class="history-empty">No QR codes generated yet.<br>Generate your first QR code above.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: QR Preview Panel -->
+      <div>
+        <div class="qrgen-preview-panel">
+          <div class="preview-panel-head">
+            <h4>📱 QR Preview</h4>
+            <div class="preview-scan-badge">LIVE PREVIEW</div>
+          </div>
+          <div class="preview-panel-body">
+            <div class="qr-preview-frame">
+              <div class="qr-preview-logo">APAR INDUSTRIES LTD</div>
+              <div class="qr-preview-canvas-wrap">
+                <div class="qr-empty-state" id="qrEmptyState">
+                  <div class="qr-empty-icon">📱</div>
+                  <div class="qr-empty-text">Enter a URL above and click<br><strong>Generate QR Code</strong></div>
+                </div>
+                <canvas id="qrPreviewCanvas" style="display:none;border-radius:8px;"></canvas>
+                <div class="qr-loading-overlay" id="qrLoadingOverlay">
+                  <div class="qr-loading-ring"></div>
+                  <div class="qr-loading-text">Generating…</div>
+                </div>
+              </div>
+              <div class="qr-preview-url" id="qrPreviewUrl">—</div>
+              <div class="qr-preview-apar">Jharsuguda Plant</div>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="qrgen-stats-bar">
+            <div class="qrgen-stat">
+              <div class="qrgen-stat-val" id="statGenCount">0</div>
+              <div class="qrgen-stat-lbl">Generated</div>
+            </div>
+            <div class="qrgen-stat">
+              <div class="qrgen-stat-val" id="statDlCount">0</div>
+              <div class="qrgen-stat-lbl">Downloaded</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN VIEW -->
+<div class="view" id="view-admin">
+  <div class="admin-header">
+    <h2>⚙️ Admin — Post Order Editor</h2>
+    <p>Edit instructions and contact numbers. Changes save instantly and reflect on all post pages.</p>
+  </div>
+  <div class="admin-body">
+    <div class="admin-post-selector" id="adminPostSelector"></div>
+    <div id="adminEditorArea"></div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal-box">
+    <h3>🔒 Admin Login</h3>
+    <p>Enter admin credentials to access the Post Order editor.</p>
+    <div class="modal-field"><label>Username</label><input type="text" id="adminUser" placeholder="admin" /></div>
+    <div class="modal-field"><label>Password</label><input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+    <button class="modal-login-btn" onclick="doLogin()">Login to Admin Panel</button>
+    <div class="modal-error" id="loginErr">❌ Invalid credentials. Try again.</div>
+    <p style="margin-top:14px;font-size:11px;color:#bbb;text-align:center;">Default: admin / apar@2024</p>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   DATA — POST ORDERS
+══════════════════════════════════════════════════════════ */
+const DEFAULT_POSTS = [
+  {
+    id: 'post1', icon: '🚪', num: 'Post 1',
+    titleEN: 'Gate Documentation & Monitoring',
+    titleHI: 'गेट दस्तावेज़ीकरण और निगरानी',
+    titleOD: 'ଗେଟ ଡକ୍ୟୁମେଣ୍ଟେସନ ଓ ମନିଟରିଂ',
+    subEN: 'Main Entry Gate — Labour, Vehicle & CCTV Control',
+    subHI: 'मुख्य प्रवेश गेट — श्रम, वाहन और CCTV नियंत्रण',
+    subOD: 'ମୁଖ୍ୟ ପ୍ରବେଶ ଗେଟ — ଶ୍ରମ, ଯାନ ଓ ସିସିଟିଭି ନିୟନ୍ତ୍ରଣ',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      officer: { label: 'Duty Officer', num: '' },
+      fire: { label: 'Fire & Safety', num: '' }
+    },
+    instructions: [
+      { en: 'Maintain the entry register for all contract labour personnel and record IN/OUT timing in the labour attendance card/register.', hi: 'सभी ठेका श्रमिक कर्मियों की प्रवेश रजिस्टर में अद्यतन रखें और श्रम उपस्थिति कार्ड/रजिस्टर में IN/OUT समय दर्ज करें।', od: 'ସମସ୍ତ ଚୁକ୍ତି ଶ୍ରମ କର୍ମଚାରୀଙ୍କ ପ୍ରବେଶ ରେଜିଷ୍ଟ୍ରରେ ଅଦ୍ୟতন ରଖନ୍ତୁ ଓ ହାଜିରା କାର୍ଡ/ରେଜିଷ୍ଟ୍ରରେ IN/OUT ସମୟ ଲେଖନ୍ତୁ।' },
+      { en: 'Maintain proper entry and movement records of female employees, visitors, and contract labour personnel.', hi: 'महिला कर्मचारियों, आगंतुकों और ठेका श्रमिक कर्मियों के उचित प्रवेश और आवाजाही रिकॉर्ड बनाए रखें।', od: 'ମହିଳା କର୍ମଚାରୀ, ଦର୍ଶନାର୍ଥୀ ଓ ଚୁକ୍ତି ଶ୍ରମ କର୍ମଚାରୀଙ୍କ ଯଥାଯଥ ପ୍ରବେଶ ଓ ଗତିବିଧି ରେକର୍ଡ ରଖନ୍ତୁ।' },
+      { en: 'Update the vehicle entry register and verify all mandatory vehicle documents: RC, Insurance, Fitness Certificate, PUC, Driving License.', hi: 'वाहन प्रवेश रजिस्टर अद्यतन करें और सभी अनिवार्य वाहन दस्तावेज़ सत्यापित करें: RC, बीमा, फिटनेस सर्टिफिकेट, PUC, ड्राइविंग लाइसेंस।', od: 'ଯାନ ପ୍ରବେଶ ରେଜିଷ୍ଟ୍ର ଅଦ୍ୟতন ରଖନ୍ତୁ ଓ ଆବଶ୍ୟକ ଯାନ ଡକ୍ୟୁମେଣ୍ଟ ଯଥା: RC, ବୀମା, ଫିଟ୍‌ନେସ ସର୍ଟିଫିକେଟ, PUC, ଡ୍ରାଇଭିଂ ଲାଇସେନ୍ସ ଯାଞ୍ଚ କରନ୍ତୁ।' },
+      { en: 'Monitor CCTV surveillance systems — especially entry gates, parking areas, and common movement zones.', hi: 'CCTV निगरानी प्रणाली की निगरानी करें — विशेष रूप से प्रवेश गेट, पार्किंग क्षेत्र और सामान्य आवाजाही क्षेत्र।', od: 'ସିସିଟିଭି ନଜର ରାଖନ୍ତୁ — ବିଶେଷ ଭାବରେ ପ୍ରବେଶ ଗେଟ, ପାର୍କିଂ ଏରିଆ ଓ ସାଧାରଣ ଗତିବିଧି ଜୋନ ଉପରେ।' },
+      { en: 'Record all incoming dispatch and store vehicles. Maintain and update the store bill entry register accurately.', hi: 'सभी आने वाले डिस्पैच और स्टोर वाहनों को रजिस्टर में दर्ज करें। स्टोर बिल एंट्री रजिस्टर सटीक रूप से अद्यतन रखें।', od: 'ସମସ୍ତ ଆଗତ ଡିସ୍ପାଚ ଓ ଷ୍ଟୋର ଯାନ ରେଜିଷ୍ଟ୍ରରେ ଲେଖନ୍ତୁ। ଷ୍ଟୋର ବିଲ ଏଣ୍ଟ୍ରି ରେଜିଷ୍ଟ୍ର ସଠିକ ଭାବରେ ଅଦ୍ୟতন ରଖନ୍ତୁ।' },
+      { en: 'Ensure respectful and professional behaviour towards all employees and visitors, including female staff.', hi: 'महिला कर्मचारियों सहित सभी कर्मचारियों और आगंतुकों के प्रति सम्मानजनक और पेशेवर व्यवहार सुनिश्चित करें।', od: 'ମହିଳା ଷ୍ଟାଫ ସହ ସମସ୍ତ କର୍ମଚାରୀ ଓ ଦର୍ଶନାର୍ଥୀଙ୍କ ସହ ସଦ୍ ବ୍ୟବହାର ଓ ପ୍ରଫେସନାଲ ଆଚରଣ ନିଶ୍ଚିତ କରନ୍ତୁ।' },
+      { en: 'Report any suspicious movement, unauthorized entry, harassment complaint, or safety concern immediately to the Shift In-Charge / Security Supervisor.', hi: 'किसी भी संदिग्ध गतिविधि, अनधिकृत प्रवेश, उत्पीड़न शिकायत, या सुरक्षा चिंता को तुरंत शिफ्ट इंचार्ज/सुरक्षा पर्यवेक्षक को रिपोर्ट करें।', od: 'ଯେ କୌଣସି ସନ୍ଦେହଜନକ ଗତିବିଧି, ଅନଧିକୃତ ପ୍ରବେଶ, ହ୍ୟାରାସ୍‌ମେଣ୍ଟ ଅଭିଯୋଗ ବା ସୁରକ୍ଷା ଚିନ୍ତା ଶିଫ୍ଟ ଇ/ସି ବା ସୁପରଭାଇଜରଙ୍କୁ ତୁରନ୍ତ ଜଣାନ୍ତୁ।' },
+      { en: 'Ensure proper record keeping and handover of registers during shift change.', hi: 'शिफ्ट परिवर्तन के दौरान रजिस्टरों का उचित रिकॉर्ड रखरखाव और हस्तांतरण सुनिश्चित करें।', od: 'ଶିଫ୍ଟ ପରିବର୍ତ୍ତନ ସମୟରେ ସଠିକ ରେଜିଷ୍ଟ୍ର ରେକର୍ଡ ଓ ହ୍ୟାଣ୍ଡଓଭର ନିଶ୍ଚିତ କରନ୍ତୁ।' }
+    ]
+  },
+  {
+    id: 'post2', icon: '🚧', num: 'Post 2',
+    titleEN: 'Barrier Guard / Access Control',
+    titleHI: 'बैरियर गार्ड / पहुँच नियंत्रण',
+    titleOD: 'ବ୍ୟାରିଏର ଗାର୍ଡ / ଆକ୍ସେସ ନିୟନ୍ତ୍ରଣ',
+    subEN: 'Visitor Passes · Vehicle Verification · Frisking · Traffic Management',
+    subHI: 'आगंतुक पास · वाहन सत्यापन · तलाशी · यातायात प्रबंधन',
+    subOD: 'ପରିଦର୍ଶକ ପାସ · ଯାନ ଯାଞ୍ଚ · ତଲ୍ଲାସ · ଟ୍ରାଫିକ ପ୍ରବନ୍ଧନ',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      officer: { label: 'Duty Officer', num: '' },
+      fire: { label: 'Fire & Safety', num: '' }
+    },
+    instructions: [
+      { en: 'Issue visitor passes only after proper approval and maintain visitors\' IN/OUT movement records.', hi: 'उचित अनुमोदन के बाद ही आगंतुक पास जारी करें और आगंतुकों की IN/OUT आवाजाही रिकॉर्ड बनाए रखें।', od: 'ଯଥାଯଥ ଅନୁମୋଦନ ପରେ ହିଁ ଦର୍ଶନାର୍ଥୀ ପାସ ଦିଅନ୍ତୁ ଓ ଦର୍ଶନାର୍ଥୀ IN/OUT ଗତିବିଧି ରେକର୍ଡ ରଖନ୍ତୁ।' },
+      { en: 'Verify documents of all incoming vehicles before allowing entry into plant premises.', hi: 'प्लांट परिसर में प्रवेश की अनुमति देने से पहले सभी आने वाले वाहनों के दस्तावेज़ सत्यापित करें।', od: 'ପ୍ଲାଣ୍ଟ ପ୍ରାଙ୍ଗଣରେ ପ୍ରବେଶ ଅନୁମତି ଦେବା ଆଗରୁ ସମସ୍ତ ଆଗତ ଯାନ ଡକ୍ୟୁମେଣ୍ଟ ଯାଞ୍ଚ କରନ୍ତୁ।' },
+      { en: 'Conduct frisking/checking of all persons at the entry gate as per security procedures. Female frisking shall be conducted only by authorized female security staff.', hi: 'सुरक्षा प्रक्रियाओं के अनुसार प्रवेश गेट पर सभी व्यक्तियों की तलाशी/जाँच करें। महिलाओं की तलाशी केवल अधिकृत महिला सुरक्षा कर्मचारी द्वारा की जाएगी।', od: 'ସୁରକ୍ଷା ପ୍ରକ୍ରିୟା ଅନୁଯାୟୀ ପ୍ରବେଶ ଗେଟରେ ସମସ୍ତ ବ୍ୟକ୍ତିଙ୍କ ତଲ୍ଲାସ/ଯାଞ୍ଚ କରନ୍ତୁ। ମହିଳାଙ୍କ ତଲ୍ଲାସ କେବଳ ଅଧିକୃତ ମହିଳା ସୁରକ୍ଷା ଷ୍ଟାଫ ଦ୍ୱାରା ।' },
+      { en: 'Regulate traffic movement outside the main gate and maintain parking discipline in designated areas.', hi: 'मुख्य गेट के बाहर यातायात आवाजाही को नियंत्रित करें और निर्धारित क्षेत्रों में पार्किंग अनुशासन बनाए रखें।', od: 'ମୁଖ୍ୟ ଗେଟ ବାହାରେ ଟ୍ରାଫିକ ଗତି ନିୟନ୍ତ୍ରଣ କରନ୍ତୁ ଓ ନିର୍ଦ୍ଧାରିତ ଏରିଆରେ ପାର୍କିଂ ଶୃଙ୍ଖଳା ବଜାୟ ରଖନ୍ତୁ।' },
+      { en: 'Ensure safe entry, exit, and movement of female employees and visitors, especially during night shifts.', hi: 'परिसर में महिला कर्मचारियों और आगंतुकों का सुरक्षित प्रवेश, निकास और आवाजाही सुनिश्चित करें, विशेषकर रात की पाली के दौरान।', od: 'ପ୍ରାଙ୍ଗଣ ମଧ୍ୟରେ ମହିଳା କର୍ମଚାରୀ ଓ ଦର୍ଶନାର୍ଥୀଙ୍କ ନିରାପଦ ପ୍ରବେଶ, ବାହାର ଓ ଗତିବିଧି ନିଶ୍ଚିତ କରନ୍ତୁ।' },
+      { en: 'Prevent unauthorized entry and ensure compliance with company security and safety norms at all times.', hi: 'अनधिकृत प्रवेश रोकें और हर समय कंपनी की सुरक्षा और सेफ्टी मानदंडों का अनुपालन सुनिश्चित करें।', od: 'ଅନଧିକୃତ ପ୍ରବେଶ ରୋକନ୍ତୁ ଓ ସର୍ବଦା କମ୍ପାନୀ ସୁରକ୍ଷା ଓ ଶ୍ରେଣୀ ନିୟମ ପ୍ରତିପାଳନ ନିଶ୍ଚିତ କରନ୍ତୁ।' },
+      { en: 'Immediately report any misconduct, harassment, dispute, or emergency to the Security Supervisor.', hi: 'किसी भी दुर्व्यवहार, उत्पीड़न, विवाद, या आपातकालीन स्थिति की सुरक्षा पर्यवेक्षक को तुरंत रिपोर्ट करें।', od: 'ଯେ କୌଣସି ଅସଚ୍ଛନ୍ଦ ଆଚରଣ, ହ୍ୟାରାସ୍‌ମେଣ୍ଟ, ବିବାଦ ବା ଜରୁରୀ ଅବସ୍ଥା ସୁପରଭାଇଜରଙ୍କୁ ତୁରନ୍ତ ଜଣାନ୍ତୁ।' }
+    ]
+  },
+  {
+    id: 'post3', icon: '📦', num: 'Post 3',
+    titleEN: 'Dispatch & Vehicle Exit Control',
+    titleHI: 'डिस्पैच और वाहन निकास नियंत्रण',
+    titleOD: 'ଡିସ୍ପାଚ ଓ ଯାନ ବାହାର ନିୟନ୍ତ୍ରଣ',
+    subEN: 'RGP/NRGP · Store Register · Courier Tracking · Gate Pass Verification',
+    subHI: 'RGP/NRGP · स्टोर रजिस्टर · कूरियर ट्रैकिंग · गेट पास सत्यापन',
+    subOD: 'ଆରଜିପି/ଏନଆରଜିପି · ଷ୍ଟୋର ରେଜିଷ୍ଟ୍ର · କୁରିଅର ଟ୍ରାକ · ଗେଟ ପାସ ଯାଞ୍ଚ',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      dispatch: { label: 'Dispatch Manager', num: '' },
+      store: { label: 'Store Incharge', num: '' }
+    },
+    instructions: [
+      { en: 'Maintain store registers and dispatch registers accurately.', hi: 'स्टोर रजिस्टर और डिस्पैच रजिस्टर सटीक रूप से अद्यतन रखें।', od: 'ଷ୍ଟୋର ରେଜିଷ୍ଟ୍ର ଓ ଡିସ୍ପାଚ ରେଜିଷ୍ଟ୍ର ସଠିକ ଭାବ ରଖନ୍ତୁ।' },
+      { en: 'Verify Gate Pass (RGP/NRGP) for all outgoing materials and ensure no material leaves without proper authorization.', hi: 'सभी बाहर जाने वाले सामग्री के लिए गेट पास (RGP/NRGP) सत्यापित करें और सुनिश्चित करें कि कोई सामग्री उचित अनुमोदन के बिना न जाए।', od: 'ସମସ୍ତ ବାହ୍ୟ ସାମଗ୍ରୀ ପାଇଁ ଗେଟ ପାସ (RGP/NRGP) ଯାଞ୍ଚ କରନ୍ତୁ ଓ ସଠିକ ଅନୁମୋଦନ ବିନା କୌଣସି ସାମଗ୍ରୀ ଯିବ ନାହିଁ।' },
+      { en: 'Record all courier/parcel inward and outward entries in the register. Ensure proper delivery confirmation signatures.', hi: 'सभी कूरियर/पार्सल इनवर्ड और आउटवर्ड एंट्री रजिस्टर में दर्ज करें। उचित डिलीवरी पुष्टि हस्ताक्षर सुनिश्चित करें।', od: 'ସମସ୍ତ କୁରିଅର/ପାର୍ସଲ ଇନ୍‌ୱାର୍ଡ ଓ ଆଉଟ୍‌ୱାର୍ଡ ଏଣ୍ଟ୍ରି ରେଜିଷ୍ଟ୍ରରେ ଲେଖ। ଯଥାଯଥ ଡିଲିଭରି ଯାଞ୍ଚ ସ୍ୱାକ୍ଷର ନିଶ୍ଚିତ କରନ୍ତୁ।' },
+      { en: 'Check dispatch documents and weigh slips for all outgoing loaded vehicles. Cross-verify quantity with dispatch records.', hi: 'सभी बाहर जाने वाले लोडेड वाहनों के डिस्पैच दस्तावेज़ और वज़न पर्ची जाँचें। डिस्पैच रिकॉर्ड से मात्रा क्रॉस-वेरीफाई करें।', od: 'ସମସ୍ତ ଲୋଡ ଯାନ ଡିସ୍ପାଚ ଡକ୍ୟୁମେଣ୍ଟ ଓ ଓଜନ ସ୍ଲିପ ଯାଞ୍ଚ କରନ୍ତୁ। ଡିସ୍ପାଚ ରେକର୍ଡ ସହ ପରିମାଣ ক্ৰ-ভেরিফাই করনंतু।' },
+      { en: 'Prevent theft, pilferage, or unauthorized removal of company materials and assets.', hi: 'कंपनी की सामग्री और संपत्ति की चोरी, हेरफेर, या अनधिकृत निकासी रोकें।', od: 'କମ୍ପାନୀ ସାମଗ୍ରୀ ଓ ସମ୍ପଦ ଚୋରି, ତଳଶ, ବା ଅନଧିକୃତ ଅପସାରଣ ରୋକନ୍ତୁ।' },
+      { en: 'Monitor loading/unloading activities and scrap movement to prevent unauthorized removal.', hi: 'अनधिकृत निकासी रोकने के लिए लोडिंग/अनलोडिंग गतिविधियों और स्क्रैप आवाजाही की निगरानी करें।', od: 'ଅନଧିକୃତ ଅପସାରଣ ରୋକିବା ପାଇଁ ଲୋଡ଼ିଂ/ଅନଲୋଡ଼ିଂ ଗତି ଓ ସ୍କ୍ରାପ ଗତି ଉପରେ ନଜର ।' },
+      { en: 'Ensure proper shift handover of all dispatch registers and pending documents.', hi: 'सभी डिस्पैच रजिस्टर और लंबित दस्तावेजों का उचित शिफ्ट हस्तांतरण सुनिश्चित करें।', od: 'ସମସ୍ତ ଡିସ୍ପାଚ ରେଜିଷ୍ଟ୍ର ଓ ବିଚାରାଧୀନ ଡକ୍ୟୁମେଣ୍ଟ ଯଥାଯଥ ଶିଫ୍ଟ ହ୍ୟାଣ୍ଡଓଭର ନିଶ୍ଚିତ କରନ୍ତୁ।' }
+    ]
+  },
+  {
+    id: 'post4', icon: '🏭', num: 'Post 4',
+    titleEN: 'Production Shed — PH1',
+    titleHI: 'उत्पादन शेड — PH1',
+    titleOD: 'ଉତ୍ପାଦନ ଶେଡ — PH1',
+    subEN: 'Patrolling · Worker Discipline · DG Area · PPE Compliance',
+    subHI: 'गश्त · कर्मचारी अनुशासन · DG क्षेत्र · PPE अनुपालन',
+    subOD: 'ପ୍ୟାଟ୍ରୋଲ · ଶ୍ରମ ଶୃଙ୍ଖଳା · ଡିଜି ଏରିଆ · PPE ଅନୁପାଳନ',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      production: { label: 'Production Incharge', num: '' },
+      fire: { label: 'Fire & Safety', num: '' }
+    },
+    instructions: [
+      { en: 'Conduct regular patrolling of the Production Hall-1 area and monitor all movement of workers, materials, and vehicles.', hi: 'उत्पादन हॉल-1 क्षेत्र में नियमित गश्त करें और श्रमिकों, सामग्रियों और वाहनों की सभी आवाजाही की निगरानी करें।', od: 'ଉତ୍ପାଦନ ହଲ-1 ଏରିଆର ନିୟମିତ ପ୍ୟାଟ୍ରୋଲ କରନ୍ତୁ ଓ ଶ୍ରମ, ସାମଗ୍ରୀ ଓ ଯାନ ଗତିବିଧି ନଜର ରଖନ୍ତୁ।' },
+      { en: 'Monitor worker discipline: no unauthorized breaks, no mobile phone usage inside production areas, no sleeping on duty.', hi: 'श्रमिक अनुशासन की निगरानी करें: उत्पादन क्षेत्रों में कोई अनधिकृत ब्रेक नहीं, मोबाइल फोन उपयोग नहीं, ड्यूटी पर सोना नहीं।', od: 'ଶ୍ରମ ଶୃଙ୍ଖଳା ନଜର ରଖନ୍ତୁ: ଉତ୍ପାଦନ ଏରିଆ ଭିତ ଅନଧିକୃତ ବ୍ରେକ, ମୋବାଇଲ ଫୋନ ଓ ଡ୍ୟୁଟିରେ ଶୋଇବା ନାହିଁ।' },
+      { en: 'Monitor and secure the DG Area — prevent unauthorized access and ensure safe operation.', hi: 'DG क्षेत्र की निगरानी और सुरक्षा करें — अनधिकृत पहुँच रोकें और सुरक्षित संचालन सुनिश्चित करें।', od: 'DG ଏରିଆ ନଜର ରଖନ୍ତୁ ଓ ସୁରକ୍ଷିତ କରନ୍ତୁ — ଅନଧିକୃତ ପ୍ରବେଶ ରୋକନ୍ତୁ ଓ ସୁରକ୍ଷିତ ଅପରେସନ ନିଶ୍ଚିତ ।' },
+      { en: 'Ensure all workers are wearing mandatory PPE (helmet, safety shoes, gloves, goggles, vest) inside production areas.', hi: 'सुनिश्चित करें कि सभी श्रमिक उत्पादन क्षेत्रों में अनिवार्य PPE (हेलमेट, सेफ्टी जूते, दस्ताने, चश्मा, वेस्ट) पहन रहे हों।', od: 'ଉତ୍ପାଦନ ଏରିଆ ଭିତ ସମସ୍ତ ଶ୍ରମ PPE (ହେଲ୍‌ମେଟ, ସେଫ୍ଟି ଜୋତା, ଗ୍ଲୋଭ, ଗଗ୍‌ଲ, ଭେଷ୍ଟ) ପିନ୍ଧୁ ।' },
+      { en: 'Prevent pilferage of materials, tools, and finished goods from the production area.', hi: 'उत्पादन क्षेत्र से सामग्रियों, उपकरणों और तैयार माल की चोरी रोकें।', od: 'ଉତ୍ପାଦନ ଏରିଆରୁ ସାମଗ୍ରୀ, ଟୁଲ ଓ ଫିନିଶ ଗୁଡ ଚୋରି ରୋକନ୍ତୁ।' },
+      { en: 'Immediately report any unsafe act, fire risk, machine failure, accident, or security concern to the Security Supervisor.', hi: 'किसी भी असुरक्षित कार्य, आग के जोखिम, मशीन विफलता, दुर्घटना, या सुरक्षा चिंता को तुरंत सुरक्षा पर्यवेक्षक को रिपोर्ट करें।', od: 'ଯେ କୌଣସି ଅସୁ କାର୍ଯ୍ୟ, ଅଗ୍ନି ବିପଦ, ମେସିନ ବ୍ୟର୍ଥ, ଦୁର୍ଘଟଣା ବା ସୁ ଚିନ୍ତା ସୁପ.ଙ୍କୁ ତୁ ।' }
+    ]
+  },
+  {
+    id: 'post5', icon: '🚨', num: 'Post 5',
+    titleEN: 'Emergency Gate',
+    titleHI: 'आपातकालीन गेट',
+    titleOD: 'ଜରୁରୀ ଗେଟ',
+    subEN: 'DG Room · Loading/Unloading · Fire Safety · Emergency Access',
+    subHI: 'DG रूम · लोडिंग/अनलोडिंग · अग्नि सुरक्षा · आपातकालीन पहुँच',
+    subOD: 'ଡିଜି ରୁମ · ଲୋଡ଼ିଂ/ଅନଲୋଡ଼ିଂ · ଅଗ୍ନି ସୁରକ୍ଷା · ଜରୁରୀ ପ୍ରବେଶ',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      fire: { label: 'Fire & Safety', num: '' },
+      medical: { label: 'Plant Medical', num: '' }
+    },
+    instructions: [
+      { en: 'Keep the emergency gate locked at all times. Open only for emergency vehicles (ambulance, fire brigade) or with prior authorization from the Security Supervisor.', hi: 'आपातकालीन गेट को हर समय बंद रखें। केवल आपातकालीन वाहनों (एम्बुलेंस, अग्निशमन) या सुरक्षा पर्यवेक्षक की पूर्व अनुमति से खोलें।', od: 'ଜରୁ ଗେଟ ସର୍ବ ତାଲା ରଖ। ଜରୁ ଯାନ ବା ସୁ.ଙ୍କ ଅଗ ଅନୁ ସହ ଖୋଲ।' },
+      { en: 'Monitor and secure the DG Room area — prevent unauthorized access and maintain a log of all activities.', hi: 'DG रूम क्षेत्र की निगरानी और सुरक्षा करें — अनधिकृत पहुँच रोकें और सभी गतिविधियों का लॉग बनाए रखें।', od: 'DG ରୁମ ଏ ନଜର ଓ ସୁ — ଅ ପ୍ର ରୋ ଓ ଲଗ ।' },
+      { en: 'Supervise all loading and unloading operations in the emergency gate area and ensure compliance with safety norms.', hi: 'आपातकालीन गेट क्षेत्र में सभी लोडिंग और अनलोडिंग कार्यों की निगरानी करें और सुरक्षा मानदंडों का अनुपालन सुनिश्चित करें।', od: 'ଜ ଗ ଏ ଲ ଓ ଅ ଅ ତ ଓ ସ ନ ।' },
+      { en: 'Check all fire safety equipment (extinguishers, fire points) in the area and report any deficiency immediately.', hi: 'क्षेत्र में सभी अग्नि सुरक्षा उपकरण (अग्निशामक, अग्नि बिंदु) की जाँच करें और किसी भी कमी की तुरंत रिपोर्ट करें।', od: 'ଅ ସ ଉ ଯ ଓ ଅ ଭ ।' },
+      { en: 'Maintain clear emergency access at all times — no vehicles, materials, or obstructions should block the emergency gate or route.', hi: 'हर समय स्पष्ट आपातकालीन पहुँच बनाए रखें — आपातकालीन गेट या मार्ग को कोई वाहन, सामग्री, या बाधाएँ नहीं रोकनी चाहिए।', od: 'ସ ସ ଜ ପ ବ — ଜ ଗ ଯ ସ ବ ।' },
+      { en: 'Respond immediately to any emergency situation — fire, accident, medical — and contact the Security Supervisor and relevant departments without delay.', hi: 'किसी भी आपातकालीन स्थिति — आग, दुर्घटना, चिकित्सा — में तुरंत प्रतिक्रिया दें और बिना देरी के सुरक्षा पर्यवेक्षक और संबंधित विभागों से संपर्क करें।', od: 'ଜ ଅ — ଅ ଦ ଡ — ତ ସ ଓ ବ ।' }
+    ]
+  },
+  {
+    id: 'post6', icon: '🔍', num: 'Post 6',
+    titleEN: 'RO Plant / Dispatch Monitor',
+    titleHI: 'RO प्लांट / डिस्पैच मॉनिटर',
+    titleOD: 'ଆର.ଓ ପ୍ଲାଣ୍ଟ / ଡିସ୍ପାଚ ମନିଟର',
+    subEN: 'Finished Goods · Gate Pass Verification · Traffic Control',
+    subHI: 'तैयार माल · गेट पास सत्यापन · यातायात नियंत्रण',
+    subOD: 'ଫିନିଶ ସାମଗ୍ରୀ · ଗେଟ ପାସ ଯାଞ୍ଚ · ଟ୍ରାଫିକ ନିୟନ୍ତ୍ରଣ',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      dispatch: { label: 'Dispatch Manager', num: '' },
+      ro: { label: 'RO Plant Incharge', num: '' }
+    },
+    instructions: [
+      { en: 'Monitor dispatch operations and verify all outgoing vehicle gate passes before release.', hi: 'डिस्पैच कार्यों की निगरानी करें और सभी जाने वाले वाहनों के गेट पास रिलीज़ से पहले सत्यापित करें।', od: 'ଡିସ୍ପାଚ ଅ ନଜ ଓ ଯ ଗ ପ ଛ ଆ ଯ ।' },
+      { en: 'Monitor and secure the RO Plant area — permit entry only to authorized personnel.', hi: 'RO प्लांट क्षेत्र की निगरानी और सुरक्षा करें — केवल अधिकृत कर्मियों को प्रवेश की अनुमति दें।', od: 'RO ପ୍ଲା ଏ ନ ଓ ସ — କ ଅ ଷ୍ଟ ପ ।' },
+      { en: 'Perform physical verification of finished goods loaded on vehicles against the dispatch documentation.', hi: 'डिस्पैच दस्तावेज़ के विरुद्ध वाहनों पर लोड तैयार माल का भौतिक सत्यापन करें।', od: 'ଡ ଡ ବ ଯ ଲ ଫ ଗ ଶ ଯ ।' },
+      { en: 'Control and manage vehicle traffic movement in the dispatch and RO Plant area to prevent congestion.', hi: 'भीड़भाड़ रोकने के लिए डिस्पैच और RO प्लांट क्षेत्र में वाहन यातायात आवाजाही को नियंत्रित और प्रबंधित करें।', od: 'ଡ ଓ RO ଏ ଯ ଟ ନ ।' },
+      { en: 'Ensure no short-loading, pilferage, or substitution of finished goods takes place during loading operations.', hi: 'सुनिश्चित करें कि लोडिंग कार्यों के दौरान कोई कम-लोडिंग, चोरी, या तैयार माल का प्रतिस्थापन न हो।', od: 'ଲ ଅ ଶ ଲ ଚ ବ ଫ ଗ ବ ।' },
+      { en: 'Report any discrepancy in loading, gate pass mismatch, or suspicious activity to the Security Supervisor immediately.', hi: 'किसी भी लोडिंग में विसंगति, गेट पास बेमेल, या संदिग्ध गतिविधि को तुरंत सुरक्षा पर्यवेक्षक को रिपोर्ट करें।', od: 'ଲ ଅ ଗ ପ ଅ ବ ସ ଗ ସ ।' }
+    ]
+  },
+  {
+    id: 'post7', icon: '🛤️', num: 'Post 7',
+    titleEN: 'New Gate',
+    titleHI: 'नया गेट',
+    titleOD: 'ନୂଆ ଗେଟ',
+    subEN: 'Vehicle Movement · Access Control · Register Maintenance',
+    subHI: 'वाहन आवाजाही · पहुँच नियंत्रण · रजिस्टर रखरखाव',
+    subOD: 'ଯାନ ଗତିବିଧି · ଆକ୍ସେସ ନିୟନ୍ତ୍ରଣ · ରେଜିଷ୍ଟ୍ର ପ୍ରବନ୍ଧନ',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      officer: { label: 'Duty Officer', num: '' },
+      fire: { label: 'Fire & Safety', num: '' }
+    },
+    instructions: [
+      { en: 'Regulate and monitor all vehicle movement through the New Gate — record every vehicle entry and exit.', hi: 'नए गेट से सभी वाहन आवाजाही को नियंत्रित और निगरानी करें — प्रत्येक वाहन प्रवेश और निकास रिकॉर्ड करें।', od: 'ନୂ ଗ ଦ ସ ଯ ନ ଓ ନ — ପ ଯ ପ ଓ ବ ।' },
+      { en: 'Allow only authorized vehicles with valid gate passes/documents to enter or exit through the New Gate.', hi: 'केवल वैध गेट पास/दस्तावेज़ वाले अधिकृत वाहनों को नए गेट से प्रवेश या निकास की अनुमति दें।', od: 'ବ ଗ ପ ଥ ଅ ଯ ହ ନ ଗ ଦ ।' },
+      { en: 'Maintain the access control register with full details of all persons and vehicles passing through the gate.', hi: 'गेट से गुजरने वाले सभी व्यक्तियों और वाहनों के पूर्ण विवरण के साथ पहुँच नियंत्रण रजिस्टर बनाए रखें।', od: 'ଗ ଦ ଯ ବ ଓ ଯ ସ ବ ।' },
+      { en: 'Ensure no unauthorized entry of persons, vehicles, or materials through this gate at any time.', hi: 'सुनिश्चित करें कि किसी भी समय इस गेट से व्यक्तियों, वाहनों, या सामग्रियों का कोई अनधिकृत प्रवेश न हो।', od: 'ଯ ସ ଏ ଗ ବ ଯ ବ ସ ।' },
+      { en: 'Maintain clear and secure gate area — prevent unauthorized parking, loitering, or gathering near the gate.', hi: 'स्पष्ट और सुरक्षित गेट क्षेत्र बनाए रखें — गेट के पास अनधिकृत पार्किंग, आवारागर्दी, या जमावड़ा रोकें।', od: 'ସ ଓ ସ ଗ ଏ — ଗ ନ ଅ ପ ।' },
+      { en: 'Report any suspicious activity, unauthorized entry attempt, or safety concern immediately to the Security Supervisor.', hi: 'किसी भी संदिग्ध गतिविधि, अनधिकृत प्रवेश प्रयास, या सुरक्षा चिंता को तुरंत सुरक्षा पर्यवेक्षक को रिपोर्ट करें।', od: 'ଯ ସ ଗ ଅ ପ ବ ସ ।' }
+    ]
+  },
+  {
+    id: 'post8', icon: '🥁', num: 'Post 8',
+    titleEN: 'Drum Yard Gate',
+    titleHI: 'ड्रम यार्ड गेट',
+    titleOD: 'ଡ୍ରମ ୟାର୍ଡ ଗେଟ',
+    subEN: 'Parking Control · Scrap Prevention · Unauthorized Entry',
+    subHI: 'पार्किंग नियंत्रण · स्क्रैप रोकथाम · अनधिकृत प्रवेश',
+    subOD: 'ପାର୍କିଂ ନିୟନ୍ତ୍ରଣ · ସ୍କ୍ରାପ ରୋକ · ଅନଧିକୃତ ପ୍ରବେଶ',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      store: { label: 'Store Incharge', num: '' },
+      fire: { label: 'Fire & Safety', num: '' }
+    },
+    instructions: [
+      { en: 'Maintain strict access control at the Drum Yard Gate — allow only authorized vehicles and personnel.', hi: 'ड्रम यार्ड गेट पर सख्त पहुँच नियंत्रण बनाए रखें — केवल अधिकृत वाहनों और कर्मियों को अनुमति दें।', od: 'ଡ ୟ ଗ ଦ ଅ ନ — ଅ ଯ ଓ ଷ ।' },
+      { en: 'Regulate vehicle parking in the yard — ensure no unauthorized parking that blocks operations or emergency access.', hi: 'यार्ड में वाहन पार्किंग को नियंत्रित करें — सुनिश्चित करें कि कोई अनधिकृत पार्किंग कार्यों या आपातकालीन पहुँच को अवरुद्ध न करे।', od: 'ୟ ଭ ଯ ପ ନ — ଅ ପ ବ ।' },
+      { en: 'Prevent unauthorized removal of scrap, materials, or any items from the Drum Yard.', hi: 'ड्रम यार्ड से स्क्रैप, सामग्रियों, या किसी भी वस्तु को अनधिकृत रूप से हटाने से रोकें।', od: 'ଡ ୟ ସ ସ ବ ଅ ।' },
+      { en: 'Record all vehicle entry and exit movements at the Drum Yard Gate in the designated register.', hi: 'नामित रजिस्टर में ड्रम यार्ड गेट पर सभी वाहन प्रवेश और निकास आवाजाही दर्ज करें।', od: 'ନ ର ଡ ୟ ଗ ସ ଯ ।' },
+      { en: 'Ensure no weapons, intoxicants, or prohibited items are brought into the Drum Yard area.', hi: 'सुनिश्चित करें कि ड्रम यार्ड क्षेत्र में कोई हथियार, नशीले पदार्थ, या प्रतिबंधित वस्तुएँ न लाई जाएँ।', od: 'ଡ ୟ ଏ ଅ ନ ।' },
+      { en: 'Report any suspicious activity, scrap theft attempt, or security breach to the Security Supervisor without delay.', hi: 'किसी भी संदिग्ध गतिविधि, स्क्रैप चोरी की कोशिश, या सुरक्षा उल्लंघन की बिना देरी के सुरक्षा पर्यवेक्षक को रिपोर्ट करें।', od: 'ଯ ସ ଗ ସ ।' }
+    ]
+  },
+  {
+    id: 'post9', icon: '⚙️', num: 'Post 9',
+    titleEN: 'Drum Yard Operations',
+    titleHI: 'ड्रम यार्ड परिचालन',
+    titleOD: 'ଡ୍ରମ ୟାର୍ଡ ଅପରେସନ',
+    subEN: 'Loading Monitor · Pilferage Prevention · Fire Safety',
+    subHI: 'लोडिंग निगरानी · चोरी रोकथाम · अग्नि सुरक्षा',
+    subOD: 'ଲୋଡ଼ିଂ ନଜର · ଚୋରି ରୋକ · ଅଗ୍ନି ସୁରକ୍ଷା',
+    contacts: {
+      supervisor: { label: 'Security Supervisor', num: '' },
+      control: { label: 'Control Room', num: '' },
+      store: { label: 'Store Incharge', num: '' },
+      fire: { label: 'Fire & Safety', num: '' }
+    },
+    instructions: [
+      { en: 'Monitor all loading and unloading activities within the Drum Yard area.', hi: 'ड्रम यार्ड क्षेत्र के भीतर सभी लोडिंग और अनलोडिंग गतिविधियों की निगरानी करें।', od: 'ଡ ୟ ଏ ଭ ସ ଲ ଓ ଅ ।' },
+      { en: 'Verify all scrap loading vehicle movements and record loading/unloading activities in the designated register.', hi: 'सभी स्क्रैप लोडिंग वाहन आवाजाही सत्यापित करें और नामित रजिस्टर में लोडिंग/अनलोडिंग गतिविधियाँ दर्ज करें।', od: 'ସ ଲ ଯ ଗ ଯ ଓ ନ ।' },
+      { en: 'Prevent pilferage and unauthorized removal of high-value recyclable cable drums and accessories.', hi: 'उच्च-मूल्य पुनर्चक्रणीय केबल ड्रम और एक्सेसरीज़ की चोरी और अनधिकृत निष्कासन रोकें।', od: 'ଉ ମ ତ ଡ ଓ ଆ ।' },
+      { en: 'Monitor fire and safety risks within the Drum Yard area, especially during spray painting activities. No smoking, open flames, or unsafe practices.', hi: 'ड्रम यार्ड क्षेत्र में अग्नि और सुरक्षा जोखिम की निगरानी करें, विशेषकर स्प्रे पेंटिंग के दौरान। धूम्रपान, खुली लपट, या असुरक्षित प्रथाएँ नहीं।', od: 'ଡ ୟ ଏ ଅ ଓ ସ ବ — ସ ଖ ।' },
+      { en: 'Ensure proper housekeeping and emergency access within the Drum Yard area at all times.', hi: 'हर समय ड्रम यार्ड क्षेत्र में उचित साफ-सफाई और आपातकालीन पहुँच सुनिश्चित करें।', od: 'ଡ ୟ ଏ ସ ଘ ଓ ଜ ।' },
+      { en: 'Immediately report any unsafe condition, fire hazard, or suspicious activity to the Security Supervisor without delay.', hi: 'किसी भी असुरक्षित स्थिति, अग्नि खतरे, या संदिग्ध गतिविधि की बिना देरी के सुरक्षा पर्यवेक्षक को तुरंत रिपोर्ट करें।', od: 'ଯ ଅ ଅ ଗ ବ ।' }
+    ]
+  },
+  {
+    id: 'supervisor', icon: '⭐', num: 'Supervisor',
+    titleEN: 'Security Supervisor',
+    titleHI: 'सुरक्षा पर्यवेक्षक',
+    titleOD: 'ସୁରକ୍ଷା ସୁପରଭାଇଜର',
+    subEN: 'All-Post Supervision · Shift Management · Coordination & Emergency Response',
+    subHI: 'सभी पोस्ट पर्यवेक्षण · शिफ्ट प्रबंधन · समन्वय और आपातकालीन प्रतिक्रिया',
+    subOD: 'ସମସ୍ତ ପୋଷ୍ଟ ତଦାରଖ · ଶିଫ୍ଟ ପ୍ରବନ୍ଧନ · ଯୋଗାଯୋଗ ଓ ଜରୁରୀ ପ୍ରତିକ୍ରିୟା',
+    contacts: {
+      manager: { label: 'Security Manager', num: '' },
+      hr: { label: 'HR / Admin', num: '' },
+      fire: { label: 'Fire & Safety', num: '' },
+      medical: { label: 'Plant Medical', num: '' }
+    },
+    instructions: [
+      { en: 'Supervise and monitor all security guards deployed at various posts and ensure duties are performed as per post orders.', hi: 'विभिन्न पोस्टों पर तैनात सभी सुरक्षा गार्डों की निगरानी करें और सुनिश्चित करें कि कर्तव्य पोस्ट ऑर्डर के अनुसार निभाए जाएँ।', od: 'ବିଭିନ୍ନ ପୋଷ୍ଟ ଗାର୍ଡ ତଦାରଖ ଓ ପୋଷ୍ଟ ଆଦେଶ ଅନୁ ଦାୟ ।' },
+      { en: 'Ensure proper manpower deployment, discipline, turnout, and attendance of all security personnel during the shift.', hi: 'शिफ्ट के दौरान सभी सुरक्षा कर्मियों का उचित जनशक्ति तैनाती, अनुशासन, टर्नआउट और उपस्थिति सुनिश्चित करें।', od: 'ଶିଫ୍ଟ ସମୟ ମୋତୟନ, ଶୃଙ୍ଖଳା ଓ ଉପସ୍ଥିତି ।' },
+      { en: 'Conduct regular patrolling and surprise checks at all posts: Main Gate, Barrier, Production, Dispatch, Drum Yard, RO Plant, DG Area, Parking.', hi: 'सभी पोस्टों पर नियमित गश्त और आश्चर्यजनक जाँच: मुख्य गेट, बैरियर, उत्पादन, डिस्पैच, ड्रम यार्ड, RO प्लांट, DG क्षेत्र, पार्किंग।', od: 'ସମସ୍ତ ପୋଷ୍ଟ ଓ ଏରିଆ ନିୟମ ପ୍ୟାଟ୍ରୋଲ ।' },
+      { en: 'Verify all critical documents: Visitor Passes, Gate Passes, RGP/NRGP, Dispatch Documents, Courier Records, Vehicle Logbooks.', hi: 'सभी महत्वपूर्ण दस्तावेज़ सत्यापित करें: आगंतुक पास, गेट पास, RGP/NRGP, डिस्पैच दस्तावेज़, कूरियर रिकॉर्ड।', od: 'ଦର୍ଶନାର୍ଥୀ ପାସ, ଗେଟ ପାସ, RGP/NRGP, ଡିସ୍ପାଚ, କୁରିଅର ଡକ୍ୟୁ ଯାଞ୍ଚ ।' },
+      { en: 'Monitor CCTV, loading/unloading activities, scrap movement, and high-value material areas.', hi: 'CCTV, लोडिंग/अनलोडिंग, स्क्रैप आवाजाही और उच्च-मूल्य क्षेत्रों की निगरानी करें।', od: 'CCTV, ଲୋଡ ଅପ, ସ୍କ୍ରାପ ଓ ଉଚ୍ଚ ମୂଲ୍ୟ ଏରିଆ ।' },
+      { en: 'Respond immediately during fire, accident, medical emergency, or any security breach. Inform higher authorities without delay.', hi: 'आग, दुर्घटना, चिकित्सा आपात, या सुरक्षा उल्लंघन पर तुरंत प्रतिक्रिया दें। उच्च अधिकारियों को बिना देरी के सूचित करें।', od: 'ଅଗ୍ନି, ଦୁର୍ଘଟ, ଡାକ୍ତ ଜରୁ ଉଚ୍ଚ ଅଧ ଜଣ ।' },
+      { en: 'Ensure all security registers, logbooks, reports, and records are updated properly. Conduct proper shift handover.', hi: 'सुनिश्चित करें कि सभी रजिस्टर, लॉगबुक, रिपोर्ट और रिकॉर्ड ठीक से अद्यतन हों। उचित शिफ्ट हस्तांतरण करें।', od: 'ସମସ୍ତ ରେଜ ଲଗ ରିପ ଓ ରେକ ଅଦ୍ୟ ।' }
+    ]
+  }
+];
+
+const COMMON_INSTRUCTIONS = [
+  { en: 'Remain alert and vigilant during the entire shift.', hi: 'पूरी शिफ्ट के दौरान सतर्क और चौकस रहें।', od: 'ସାରା ଶିଫ୍ଟ ସତର୍କ ଓ ସଜାଗ ।' },
+  { en: 'Wear proper uniform, PPE, and valid identity card while on duty.', hi: 'ड्यूटी पर उचित वर्दी, PPE और वैध पहचान पत्र पहनें।', od: 'ଡ୍ୟୁ ଉଚ PPE ଓ ବୈଧ ID ।' },
+  { en: 'Maintain discipline, professionalism, and courteous behaviour at all times.', hi: 'हर समय अनुशासन, व्यावसायिकता, और शिष्ट व्यवहार बनाए रखें।', od: 'ଶୃ ପ୍ରଫ ଓ ସଦ ।' },
+  { en: 'Ensure dignity, safety, and respectful conduct towards female employees and visitors.', hi: 'महिला कर्मचारियों और आगंतुकों के प्रति सम्मान, सुरक्षा और आदरपूर्ण आचरण सुनिश्चित करें।', od: 'ମ ସ ଓ ଶ ।' },
+  { en: 'Do not leave the post without permission from the Supervisor.', hi: 'पर्यवेक्षक की अनुमति के बिना पोस्ट न छोड़ें।', od: 'ସୁ ଅ ପ ।' },
+  { en: 'Ensure all registers are updated clearly and accurately.', hi: 'सभी रजिस्टर स्पष्ट और सटीक रूप से अद्यतन रखें।', od: 'ର ।' },
+  { en: 'Follow all safety, security, and emergency procedures of the company.', hi: 'कंपनी की सभी सुरक्षा और आपातकालीन प्रक्रियाओं का पालन करें।', od: 'ସ ।' },
+  { en: 'Immediately report any unsafe act, suspicious activity, fire, accident, or emergency.', hi: 'किसी भी असुरक्षित कार्य, संदिग्ध गतिविधि, आग, दुर्घटना या आपातकाल की तुरंत रिपोर्ट करें।', od: 'ତ ।' },
+  { en: 'Properly hand over charge and important information to the relieving guard during shift change.', hi: 'शिफ्ट परिवर्तन में राहत देने वाले गार्ड को प्रभार और जानकारी ठीक से सौंपें।', od: 'ଶ ।' }
+];
+
+/* ══════════════════════════════════════════════════════════
+   STATE & STORAGE
+══════════════════════════════════════════════════════════ */
+let currentPost = 'post1';
+let currentAdminPost = 'post1';
+let isAdminLoggedIn = false;
+const ADMIN_CREDS = { user: 'admin', pass: 'apar@2024' };
+
+function loadData() {
+  try {
+    const d = localStorage.getItem('apar_posts_v2');
+    if (d) {
+      const saved = JSON.parse(d);
+      // Merge contacts into defaults in case new posts were added
+      return DEFAULT_POSTS.map(dp => {
+        const sv = saved.find(p => p.id === dp.id);
+        if (sv) {
+          return {
+            ...dp,
+            instructions: sv.instructions || dp.instructions,
+            contacts: sv.contacts ? { ...dp.contacts, ...sv.contacts } : dp.contacts
+          };
+        }
+        return dp;
+      });
+    }
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_POSTS));
+}
+function saveData(posts) {
+  try { localStorage.setItem('apar_posts_v2', JSON.stringify(posts)); } catch(e) {}
+}
+function loadEmergContacts() {
+  try {
+    const d = localStorage.getItem('apar_emerg');
+    if (d) return JSON.parse(d);
+  } catch(e) {}
+  return { scr: '+91-XXXX-XXXXXX', fire: '+91-XXXX-XXXXXX', med: '+91-XXXX-XXXXXX', sup: '+91-XXXX-XXXXXX' };
+}
+function saveEmergContacts(ec) {
+  try { localStorage.setItem('apar_emerg', JSON.stringify(ec)); } catch(e) {}
+}
+
+let POSTS = loadData();
+
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function getBaseUrl() { return window.location.href.split('#')[0]; }
+function getPostUrl(postId) { return getBaseUrl() + '#' + postId; }
+
+/* ══════════════════════════════════════════════════════════
+   CLOCK
+══════════════════════════════════════════════════════════ */
+function tickClock() {
+  const el = document.getElementById('topClock');
+  if (el) el.textContent = new Date().toLocaleTimeString('en-IN', { hour12: true });
+}
+setInterval(tickClock, 1000); tickClock();
+
+/* ══════════════════════════════════════════════════════════
+   LANG
+══════════════════════════════════════════════════════════ */
+function setLang(lang) {
+  document.body.className = document.body.className.replace(/\bl-\w+/g,'').trim() + ' l-' + lang;
+  document.querySelectorAll('.lang-pill').forEach(p => {
+    p.classList.toggle('active', p.textContent.toLowerCase() === lang || (lang === 'all' && p.textContent === 'ALL'));
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   VIEWS
+══════════════════════════════════════════════════════════ */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  closeSearchDrop();
+  if (name === 'export') buildExportView();
+}
+function goHome() { showView('home'); }
+
+/* ══════════════════════════════════════════════════════════
+   SEARCH
+══════════════════════════════════════════════════════════ */
+function buildSearchDrop(filter) {
+  const drop = document.getElementById('searchDrop');
+  const q = (filter || '').toLowerCase();
+  const filtered = POSTS.filter(p => !q || p.titleEN.toLowerCase().includes(q) || p.num.toLowerCase().includes(q) || p.instructions.some(i => i.en.toLowerCase().includes(q)));
+  drop.innerHTML = filtered.map(p =>
+    `<div class="sdrop-item" onclick="openPost('${p.id}');closeSearchDrop()"><span>${p.icon}</span><span class="si-num">${p.num}</span><span>${esc(p.titleEN)}</span></div>`
+  ).join('');
+}
+function openSearchDrop() {
+  buildSearchDrop(document.getElementById('globalSearch').value);
+  document.getElementById('searchDrop').classList.add('open');
+}
+function closeSearchDrop() {
+  document.getElementById('searchDrop').classList.remove('open');
+  document.getElementById('globalSearch').value = '';
+}
+function filterSearch(val) {
+  buildSearchDrop(val);
+  document.getElementById('searchDrop').classList.add('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.topbar-search') && !e.target.closest('.search-dropdown')) closeSearchDrop();
+});
+
+/* ══════════════════════════════════════════════════════════
+   HOME GRID
+══════════════════════════════════════════════════════════ */
+function buildHomeGrid() {
+  const grid = document.getElementById('postsGrid');
+  grid.innerHTML = POSTS.map(p =>
+    `<div class="post-card-thumb ${p.id === 'supervisor' ? 'supervisor-card' : ''}" onclick="openPost('${p.id}')">
+      <div class="pct-icon">${p.icon}</div>
+      <div class="pct-num">${esc(p.num)}</div>
+      <div class="pct-title">${esc(p.titleEN)}</div>
+      <div class="pct-sub">${esc(p.subEN)}</div>
+      <div class="pct-lang"><span class="l-en">EN</span><span class="l-hi">HI</span><span class="l-od">OD</span></div>
+    </div>`
+  ).join('');
+  const ec = loadEmergContacts();
+  document.getElementById('ec-scr').textContent = ec.scr || '+91-XXXX-XXXXXX';
+  document.getElementById('ec-fire').textContent = ec.fire || '+91-XXXX-XXXXXX';
+  document.getElementById('ec-med').textContent = ec.med || '+91-XXXX-XXXXXX';
+  document.getElementById('ec-sup').textContent = ec.sup || '+91-XXXX-XXXXXX';
+}
+
+/* ══════════════════════════════════════════════════════════
+   POST CONTACTS HTML HELPER
+══════════════════════════════════════════════════════════ */
+function buildContactsStripHTML(post) {
+  const ec = loadEmergContacts();
+  const entries = [];
+  // Post-specific contacts
+  if (post.contacts) {
+    Object.values(post.contacts).forEach(c => {
+      if (c.num && c.num.trim()) {
+        entries.push(`<div class="post-contact-chip"><span class="post-contact-chip-name">${esc(c.label)}</span><span class="post-contact-chip-num">${esc(c.num)}</span></div>`);
+      }
+    });
+  }
+  // Global emergency contacts as fallback
+  if (!entries.length) {
+    [
+      { label: 'Control Room', num: ec.scr },
+      { label: 'Fire & Safety', num: ec.fire },
+      { label: 'Medical', num: ec.med },
+      { label: 'Supervisor', num: ec.sup }
+    ].forEach(c => {
+      if (c.num && !c.num.includes('XXXX')) {
+        entries.push(`<div class="post-contact-chip"><span class="post-contact-chip-name">${esc(c.label)}</span><span class="post-contact-chip-num">${esc(c.num)}</span></div>`);
+      }
+    });
+  }
+  if (!entries.length) return '';
+  return `<div class="post-contacts-strip"><div class="post-contacts-label">📞 Quick Contacts</div>${entries.join('')}</div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   POST VIEW
+══════════════════════════════════════════════════════════ */
+function buildPostNav() {
+  document.getElementById('postNavStrip').innerHTML = POSTS.map(p =>
+    `<button class="post-nav-btn ${p.id === currentPost ? 'active' : ''}" onclick="openPost('${p.id}')">${p.icon} ${p.num}</button>`
+  ).join('');
+}
+
+function renderPost(postId) {
+  const post = POSTS.find(p => p.id === postId);
+  if (!post) return;
+  const instrHTML = post.instructions.map(ins =>
+    `<div class="instr-row">
+      <div class="instr-en">${esc(ins.en)}</div>
+      <div class="instr-hi">${esc(ins.hi)}</div>
+      <div class="instr-od od">${esc(ins.od)}</div>
+    </div>`
+  ).join('');
+  const commonHTML = COMMON_INSTRUCTIONS.map(c =>
+    `<div class="common-item">
+      <div class="common-item-en">${esc(c.en)}</div>
+      <div class="common-item-hi">${esc(c.hi)}</div>
+      <div class="common-item-od">${esc(c.od)}</div>
+    </div>`
+  ).join('');
+
+  document.getElementById('postRenderArea').innerHTML = `
+    <div class="post-hero">
+      <div class="post-hero-top">
+        <div>
+          <span class="post-hero-badge">${post.num}</span>
+          <h2>${esc(post.titleEN)}</h2>
+          <div class="post-hero-subtitle">${esc(post.subEN)}<br><span class="hi">${esc(post.subHI)}</span><br><span class="od">${esc(post.subOD)}</span></div>
+        </div>
+        <div class="post-hero-icon">${post.icon}</div>
+      </div>
+      <div class="post-hero-stripe"></div>
+    </div>
+    ${buildContactsStripHTML(post)}
+    <div class="post-body-wrap">
+      <div class="post-content-area">
+        <div class="sec-block">
+          <div class="sec-label">📋 Primary Responsibilities</div>
+          ${instrHTML}
+        </div>
+        <div class="common-block">
+          <div class="sec-label">✅ Common Instructions — All Guards</div>
+          <div class="common-grid">${commonHTML}</div>
+        </div>
+      </div>
+      <div class="post-qr-side">
+        <div class="qr-box">
+          <div id="qr-inline-${postId}"></div>
+          <div class="qr-box-label">${post.num}</div>
+          <div class="qr-box-sub">${esc(post.titleEN)}</div>
+          <div class="qr-box-hint">📷 Scan to Open</div>
+        </div>
+        <div class="post-pill">APAR · Jharsuguda</div>
+        <div class="post-pill">Security Dept</div>
+        <div style="font-size:9px;color:var(--muted);text-align:center;line-height:1.5;">Once a Fauji,<br>Always a Fauji</div>
+      </div>
+    </div>`;
+  setTimeout(() => {
+    const qrEl = document.getElementById('qr-inline-' + postId);
+    if (qrEl && !qrEl.hasChildNodes()) {
+      try { new QRCode(qrEl, { text: getPostUrl(postId), width: 120, height: 120, colorDark: '#141414', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch(e) {}
+    }
+  }, 100);
+}
+
+function openPost(postId) {
+  currentPost = postId;
+  showView('post');
+  buildPostNav();
+  renderPost(postId);
+  try { history.replaceState(null, '', '#' + postId); } catch(e) {}  // sandbox-safe
+}
+
+function downloadPost() { window.print(); }
+
+
+/* ══════════════════════════════════════════════════════════
+   SAVE AS WORD — Professional DOCX Export
+══════════════════════════════════════════════════════════ */
+function showWordToast(msg, duration) {
+  duration = duration || 3000;
+  var t = document.getElementById('wordToast');
+  document.getElementById('wordToastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, duration);
+}
+
+async function saveAsWord() {
+  if (!currentPost) { showWordToast('No post open.', 2500); return; }
+  var post = POSTS.find(function(p){ return p.id === currentPost; });
+  if (!post) return;
+
+  showWordToast('Building Word document...', 8000);
+
+  // Resolve the docx library — UMD registers as global 'docx'; use DOCX_LIB alias to avoid var-hoisting bugs
+  var _docxLib = window.DOCX_LIB || (typeof docx !== 'undefined' ? docx : null);
+  if (!_docxLib) {
+    showWordToast('Word library not loaded yet — retrying…', 3500);
+    // Inject dynamically and retry once loaded
+    var _s = document.createElement('script');
+    _s.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js';
+    _s.onload = function(){
+      window.DOCX_LIB = docx;
+      showWordToast('Library ready — click Save Word again ✓', 2500);
+    };
+    document.head.appendChild(_s);
+    return;
+  }
+
+  var Document    = _docxLib.Document;
+  var Packer      = _docxLib.Packer;
+  var Paragraph   = _docxLib.Paragraph;
+  var TextRun     = _docxLib.TextRun;
+  var Table       = _docxLib.Table;
+  var TableRow    = _docxLib.TableRow;
+  var TableCell   = _docxLib.TableCell;
+  var ImageRun    = _docxLib.ImageRun;
+  var Header      = _docxLib.Header;
+  var Footer      = _docxLib.Footer;
+  var AlignmentType  = _docxLib.AlignmentType;
+  var BorderStyle    = _docxLib.BorderStyle;
+  var WidthType      = _docxLib.WidthType;
+  var ShadingType    = _docxLib.ShadingType;
+  var VerticalAlign  = _docxLib.VerticalAlign;
+  var PageNumber     = _docxLib.PageNumber;
+  var LevelFormat    = _docxLib.LevelFormat;
+  var TabStopType    = _docxLib.TabStopType;
+  var TabStopPosition = _docxLib.TabStopPosition;
+
+  // Brand
+  var OR  = "E8500A";
+  var NAV = "1A2A4A";
+  var LOR = "FDE8DC";
+  var LBL = "EAF0F8";
+  var WHT = "FFFFFF";
+  var TXD = "1C1C1C";
+  var TXM = "4A4A4A";
+  var CW  = 9906;
+
+  function nb() { return { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }; }
+  function sb(c, s) { return { style: BorderStyle.SINGLE, size: s||1, color: c }; }
+  var NB = { top: nb(), bottom: nb(), left: nb(), right: nb() };
+
+  function tx(text, opts) {
+    var o = opts || {};
+    o.text = text; o.font = "Arial";
+    return new TextRun(o);
+  }
+
+  // Logo
+  var logoB64 = "iVBORw0KGgoAAAANSUhEUgAAAU8AAACXCAMAAACiCSk2AAAAwFBMVEX///8AAAD3lB3tHCSXl5cyMjKOjo7a2tr2iwCUlJTr6+spKSnd3d3T09P8/Pz3jgD3kRHj4+N3d3fsAADwU1ftEx32nqDsAA/1k5X71tf09PRra2v29vY4ODhhYWHMzMytra27u7ugoKBTU1P70auxsbGDg4P++vUcHBz71rQkJCRGRkb96db3mi75unxnZ2dBQUH7yJkWFhb6wYz4o0j5tXL97d5zc3P948z6wIj2hQD4nTf3rrDvSk/2nJ796ekoazfYAAAQPElEQVR4nO2dfWPbthHGCU+WIslSQmVrN1kvpBQrip3WsrvVa7a23/9bjQCIIwDegQdKSdoMzx+twxe8/AgcDsCRyrKkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpD+V3n/tAvz59P7qHXnu46t/f8GSfBN6/8ObVxTQj6/fJKBxqnBeXRFAP76+qs4loBFSOAmgH19dXSWgUapxokBV60xAYwQ4EaCAMwHlysLZAmrhTEB5cnB6QGvbeTbQ7SUK+gfMC5GH0wHqtM5zgD7PLlTabi3FF8sKUwunBbSFsy/QmXi8YJHDGou7L5ZXWwhOAIrg7Al0I8SEeenkxlXOvdFIiCn30vysjDChOGugKM5eQCdCiCHz2qFoa70ZbOfM+++q67nG5ehndL0/FCPmzZgInAqoNxSdA/Qgy8q8doDwVNqXrPun1aUbZl7XeE6buxUzAV9XBM4K2hPeOqU+/RyXy1yVkmnVSJ6Vdt23b9WFzK5L8Kx0e8NLwdM7qg2++Wf2E3Xu9Y+Ruex0X+JdHOIpjp09ea+uYxoXmqcQj0teGq4+4NAqnFn2C34uGqcxUzyrFuTZ2UTz+jKetQ3xFIJnXzyhQBVOAmg8ztI8cdbVHTzFIXj3or6qYOUV5tmRFSEEaI0zw7p8PM7sZMrHsmpdPIN9eWUu4rlMHTzFgpWKpxZQwIkA7YFzxCIBMjwXs63U3W68OLm1DPTDHVzEmnQankWd1fBl7WbFGADb8oBaOFtAe+DMbpvicS43PAf2wXxnV5QeKZ7hGpbLZHhag/l8NraB9hrmHaAOTs+G9sG5tErHcZkMz7F3fNa0UpJVaeXFMS6Gp+fC3zWprBmptGUB9XA6LbQPTme+w3GZKJ62ZaWmMHYj5gwmBM9svodk+i1WAdAWTgtoL5yZ3Xs4LhPNs2k3RAOdOXkxykbxNG5spT0jGUQ1UAQnAO2Hs3DqyHCZAjzBGyIs6MbJq+jOi+Y5h2R6rpIooCjO2ob2w6mm05a6SxfiCbUssDsnblYM40LzzEqTTN/FvwoogVO10J44t24dGS5TiCcYY7QXHry8uk1fgCe4Cr18UKkPryicEmg/nGCHwB513hHkeRNIBhqvyavbZQrxNE+n3wgv9RQIUuqJs6k/u/sEeUIyefuU8eU30O87jUuIJ/Qs7sKrr4+v/0Wee/fqqVeaZgAZZsZL7rRqYZ7GCUX68hFOnSDXDoV4mpWVwOwhqI+VjaSAvnt11QsoTKcnzWDR5TKFeT6Szbysz9xbY0lX+UI8oSv046lW4wmgapW0D1DTKKUle7T+DinM00xe2xPrh/pMkTUoio68Ph/Peq8IBVovOvcAaookeyc42x1WrSdPWHWR5s48x/uO8n02nrD1hgCFNfxooGY+oxfPjCfaYdXCPI3LXvgnDGg1zQTj0uEyfS6e1k5mC6i1JRIL9NqpPMyUwjeFeZoZur9mB6sueuA32DuMS4gn2P748d3ZyfSAOjtMcUA9jwP8w7DLFOQJafgEPEcfsg4blxBPY5/Ym/kgb5/dAept2EUBNY3ErPQcWCUM8gQj7Dcav4NPvbxxhXgadzY6sKUVtmABbe1/RgAFB27iHwi6TEGe5pE8eMeNLbn3D4R7a4incWJjl+iRKBAAimwn84Gaujc27KF1BFGIJ9g0/+TUr3x45cQowBN6AjITCwmNAqmBorvzXKBQo2aMLf0WiynE85aoJDI3NDOzoMsU4GmaZ6T5JGKUFFAi2IEJ1Nifo3XMVDvkMgV4Qif21yjMCohlLcG4hFwmmiesVcV1dwKnAkrGjvCAYh0OdiwCVo3m2Wxeet4SsLObrWlgoQV2kmezSRPlLc1f0/FLP1I4r64+MQLCSqxA4CUGXCaK56RZfffXVEzfdtBBAQLGheA5abaPIkejn8n2+SMVikO+peTKNA/XYTGT+MAqE85z9iIaef4BjFJu1xZoCRyhPEeLJqdo55MAqlbjCaAsnDCddkeOGV51Ww3PeaXVcpKXO2sLX7Str7nj2T0M++h0lzU8TSGXN3eHZzur+M0jFGi9uYECZeGEhuhbL+PY0C5TZ7xNyyCaE17fhEl8QeZleD7s9/uH9XMrqz6bxQhQ2CtCgPJwkgsSMESTT76LZ2v/AXaR/XZoDC7daTvil3oF2LWBWltvLaA8nDA+tqoCXilp1Tp4todrA6WVInilZDML8+z7SooH1NnJ9IAycQZmJ+DYUfeGeQ5a1wcmMsa4kC5TiOemb8y3B9TbGHaAMnE2nmJ7KABfsSDuDfHcIJM/06sRaGBcqDkjzfPhrJfCLKCtfXYLKBcn7F1jndr4dpTLRPN8CW6bIQA6jQvB83g45x0PKQCKhC0AUDZOMFxYuygDAKRwnusD8cKMsR/H0EnKZUJ4vgzLyBUQVDVQNAqkBsrGCetIuN0yJSdcJsNzP6g0HhTFXTmj3UDw5dGJDGz/F/jdhueghMlXrxhvRAooEVSjgPJxQi3wFggNEKeExtOSClhqKfNk0dZrx9M28V+Xepu2AkrGKFVA+TgzMzUklspgEo83hfD+ka+OZlWGKVnzzSbQqv+47urn17+Q5z584uMEXgVxAUzF0bNRPIEXZfNM0Ahueuz5O8zae0Z8tvVTIH4p4o04mDdPCd0HgUfxhBjwNZ7VNcwhUeDOeogIFiteT6/+c5GvVgm2UIMQw3MUTN4RahAcnk108yUG+Arn1ZsfLgD0Dq8PKsyqxfB8DKbuChuw3PU68K6Yb0YGpVbj31yghU6J+mDCXKYInpNg4p4KJAFv/ROKfr7TVG9ueED/++tfff36XTghPyA5LMRliuCJvSpPCnOZPJ4w1zrbaXqC9zscoL+9/Zuvt38Pp7THa0MIaQh8nvNg0i0hjPz1+WZu1jeIVuupmaM7NvS77//i6/swzxyvC6l2ufk8i2DKLSF+UGu/A/wF7hcJUD3Za0g20Hie4MWNhyHBZUUrBT5P41s+BPMaw1SybVxaPBuL3C4YW97GsNXlo3nCdLor1Nr4oG2Xic0TLHXHui8wahuX9n5c0+Z7f53lyV+Db4BG8+yYmzeCeXfLqrF5mrl5V9BsY9JbxgXZ34SL+77X0cJpdflonmzz07zc4p/h8uxaO2oEDbm1BoXwbF7f5X6QxxWCswEay7NkdsHMMrR+S+byhFWA7qHYGJeWy4Ttv0Mdeu0foTihy8fyNNHDjAkGNC/fqjF5dqxSOSKNCxrP0Ey64p0mAqcBGskTZsCcdx5PRKmZPGHVhTHZhlHSNy4oz8atvWVUw9F7+vtLnz5k0TzBM+HkDf2qcI8zeVKIUIFt8ODj8UvNFC/6XdjQ98GyWJ7gmPAsubnaG595PGHVhTUzhHUozzgQ8WDNi7XRTlPo+3WxPA9xpRjiSHg8DYlOZ0kLPtzgGhcqXhFWaOOdptD3FeN4gt1hztWgObtdlsUTumTBywuas+syUTybdVXerout0Pc/o3jSLjohMLeOVWPxpF10QuZ612VixNPG78QHvk8bxdNsLbBjJqGROVaNwzNH7wwJNy50vDfszD+3TnWK/n5yDM8ysgtm1uc37YMcnjAZYO9MwBNwjAvNs1kne+Fm0Yj8vncMTzOdjvCCwUIU1kEGT9KfDAgshP0IAu93kMH6HFHfn4/gSbkkIQEXe5Rm8Iy21BlhXELvc0H76PNCLPH7CL+9bYvgCSHZMS7bAgHD4GnuIqI+cIFxsfpPiGezFHqKyaYW/vsdv/+jrd/R+wnnp0Mj5K5unqW5K+rlix1yV/B97Wajlhf64yr0+zIMEc55l2AS31i1bp7gnEdFxoBxsUbsIE/r81h9vgoY+v2jbvXqglZTa6xaJ09YdYn8MhJM4psBJswTngB3FuYq9PtcXcI6E0tQZDD6pqWTiwDoSM0QPIdmEmlcZsJph6f9BX+NQGtiFHvj0ty48o+Qnbl3Xu0bzQHKxYM7LhKBk5SUlJSUlJSUlJSUlJSUlJSU9I1red57GKhWl3oh9gzNQBdMtOysWN77mykBPUeHKV5c1ptAl0t01x1/6fPM9bovbw9rQqzKX/f+hYnLaVV1kuvb6n8X7H8TUXRd4vO8Vd9ZHfN2XYbEs/8j8JS6vnA/YfxOts9zofadR3vW9sT4/4xnWXRegvNk6k/D02od6s9muytvzMHS/t+cblDWLdkKdtLq3boWTyf0dGnt2OXtYwPg2eQhT9c84/f7LizNcy4DbzayLAchY4ZG8kUOFaM2lxvge3lmLEq5ez6S/xP15zZlJVQk7lK2sbkoVJoyhdu6tupH3dRQI7fop5Kk4vmo4mEe1/Xms9wYliPN9t5sX4uBfHlBxsKvZPxE/QhU/M0s02HVqljZjXxh++YkiyKDQ465fNlDnph9Dj+iS5rns9jm26kM3RiK9famYlDkO1FkMoh6m8+u5Ub7QNxvt7mMtrmbbatx5zTLS7krvtO3TeRrfxqiGGajaR2dMRCT+UHW9bZKcvQoq6h46kFI/ne2eRhtZRSP+r7Ky01e6MckNqPRRm7XH46T1Uu9sT9aiNF2KaNNynx2kpnmYi0Lcr+QSRSTyelZHpPPYdP/R5D6S/EcqMCEuYz3GOoyyuKfNhKWagOyhgMdwDLSzWejYkpkwZfVgblqqve6z83tNywOdezJTAd47O9bPM14JHnqqPNS/blWSVWZLezQLm0/73RYxPNGPid9t8x7ov660dlMen5p8TwpnidtwQ6i9kdWqiib6uhDc6a2XKP6Oyg63Ere+XissJdiOTIRQwfxsDORI7kQB9nt6nGkrJ4PzTPXlmEuE9ehJs9DFX92gJ6r09mc4B910M9U8szHw+FBpj6rEqJGrs8rzVOH8w7bPNe3cMbhuRKF+td+LzupbLNifIAX7LYvTbzRareWgXgHHdC1rRqWxfPF5Vk/K8VSh0JJntlyMIXXJTSlvXYJdsJwz/YL2Wo38qVyyf70kPUKsDtbiueLRrXet3gu9JmqeF77nOoKqto8TyvDuXNjgl+s1lENYVVdleGQySueLwr+2uU51wxymZLFM5PPoZ4+aX++9uo306poqqnOZX8/yqY6UTxLMe77E13nSfHMlfUZyzJ7PPWZgTzj8ixFkcmBVBZ6JzHMYdZayIN1jZUBXCo+65XEMqh5FjLJnQohXRyzVZ3uUB5dXsvIOOC5lOZ4YnhWTXI+r47dqr9LWZCB8iKqck5lAJhun9l1/584PEtH1c4qD2etnRNpKTUA3amaM7U9Ml7ITp1QbJeK6tBEL67W4mEtCv2PQtzvxbEa9yf3Yn1UldT+51RMxel2rbKYVhlof+lF3K/FvWzKuh9L6zgQ1w/wsm4ujvLYTOWuRsahENdiuH6R/f24FxtdvqLfj0Kfra2mMy93d6p/3JTqX7JGetnJPVPBK41Tf7craydTtR0rnG27K5qPUVSXwVF1yUqnUI7LbKbu3FZ/mXTzYqdbYql4bG+cJGQxBncq16pYte+eF1Vuqh7VzbNMp7P/Gs7St6v8qzhL364OX8VZ+ma1ig65TgpptvgqzlJSUlJSUlJSUlJSUlJSUlJS0jev/wF3YRsPN5vOLgAAAABJRU5ErkJggg==";
+  function b64ToArr(b64) {
+    var bin = atob(b64); var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+  var logoData = b64ToArr(logoB64);
+
+  function sectionHeading(num, title) {
+    return new Table({
+      width: { size: CW, type: WidthType.DXA },
+      columnWidths: [400, CW - 400],
+      borders: { top: nb(), bottom: nb(), left: nb(), right: nb(), insideH: nb(), insideV: nb() },
+      rows: [new TableRow({ children: [
+        new TableCell({ shading: { fill: OR, type: ShadingType.CLEAR }, borders: NB,
+          width: { size: 400, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
+          margins: { top: 60, bottom: 60, left: 100, right: 100 },
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [tx(num, { size: 18, bold: true, color: WHT })] })]
+        }),
+        new TableCell({ shading: { fill: LOR, type: ShadingType.CLEAR }, borders: NB,
+          width: { size: CW - 400, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
+          margins: { top: 60, bottom: 60, left: 180, right: 100 },
+          children: [new Paragraph({ children: [tx(title, { size: 19, bold: true, color: NAV })] })]
+        })
+      ]})]
+    });
+  }
+
+  function bulletPara(text, sz, color) {
+    return new Paragraph({
+      spacing: { before: 40, after: 40, line: 270 },
+      numbering: { reference: "bullets", level: 0 },
+      children: [tx(text, { size: sz || 18, color: color || TXD })]
+    });
+  }
+
+  // Lang detection
+  var bc = document.body.className;
+  var isEN = bc.indexOf('l-en') !== -1;
+  var isHI = bc.indexOf('l-hi') !== -1;
+  var isOD = bc.indexOf('l-od') !== -1;
+  var isAll = !isEN && !isHI && !isOD;
+
+  var titleText = isHI ? post.titleHI : isOD ? post.titleOD : post.titleEN;
+  var subText   = isHI ? post.subHI   : isOD ? post.subOD   : post.subEN;
+
+  // Emergency contacts
+  var ec = loadEmergContacts();
+  var contactLines = [];
+  var pc = post.contacts || {};
+  Object.values(pc).forEach(function(c) {
+    if (c.num && c.num.trim() && c.num.indexOf('XXXX') === -1) contactLines.push(c.label + ': ' + c.num);
+  });
+  if (!contactLines.length) {
+    if (ec.scr  && ec.scr.indexOf('XXXX')  === -1) contactLines.push('Control Room: '   + ec.scr);
+    if (ec.fire && ec.fire.indexOf('XXXX') === -1) contactLines.push('Fire & Safety: '  + ec.fire);
+    if (ec.sup  && ec.sup.indexOf('XXXX')  === -1) contactLines.push('Supervisor: '      + ec.sup);
+  }
+
+  // ── HEADER ──
+  var pageHeader = new Header({ children: [
+    new Table({
+      width: { size: CW, type: WidthType.DXA },
+      columnWidths: [1800, 6206, 1900],
+      borders: { top: nb(), bottom: sb(OR, 8), left: nb(), right: nb(), insideH: nb(), insideV: nb() },
+      rows: [new TableRow({ children: [
+        new TableCell({ borders: NB, width: { size: 1800, type: WidthType.DXA },
+          verticalAlign: VerticalAlign.CENTER, margins: { top: 50, bottom: 50, left: 0, right: 80 },
+          children: [new Paragraph({ children: [new ImageRun({ type: "png", data: logoData,
+            transformation: { width: 110, height: 50 },
+            altText: { title: "APAR", description: "APAR Logo", name: "APARLogo" } })] })]
+        }),
+        new TableCell({ borders: NB, width: { size: 6206, type: WidthType.DXA },
+          verticalAlign: VerticalAlign.CENTER, margins: { top: 50, bottom: 50, left: 80, right: 80 },
+          children: [
+            new Paragraph({ alignment: AlignmentType.CENTER, children: [tx("APAR INDUSTRIES LIMITED", { size: 20, bold: true, color: NAV })] }),
+            new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 20 }, children: [tx("Jharsuguda Plant, Raghunathpali, Odisha", { size: 15, color: OR })] }),
+          ]
+        }),
+        new TableCell({ borders: NB, width: { size: 1900, type: WidthType.DXA },
+          verticalAlign: VerticalAlign.CENTER, margins: { top: 50, bottom: 50, left: 80, right: 0 },
+          children: [
+            new Paragraph({ alignment: AlignmentType.RIGHT, children: [tx("SECURITY POST ORDER", { size: 13, bold: true, color: OR })] }),
+            new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 16 }, children: [tx("AIL/JHR/SEC/PO", { size: 12, color: TXM })] }),
+            new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 10 }, children: [tx(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }), { size: 12, color: TXM })] }),
+          ]
+        }),
+      ]})]
+    }),
+    new Paragraph({ spacing: { before: 0, after: 0 }, children: [] })
+  ]});
+
+  // ── FOOTER ──
+  var pageFooter = new Footer({ children: [
+    new Paragraph({
+      border: { top: sb(OR, 4) },
+      spacing: { before: 60 },
+      children: [
+        tx("APAR Industries Limited  —  Confidential  ·  For Internal Use Only", { size: 14, italics: true, color: TXM }),
+        tx("\t", { size: 14 }),
+        tx("Page ", { size: 14, color: TXM }),
+        new TextRun({ children: [PageNumber.CURRENT], font: "Arial", size: 14, color: OR, bold: true }),
+        tx("    \"Once a Fauji, Always a Fauji\"", { size: 14, italics: true, color: OR }),
+      ],
+      tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }]
+    })
+  ]});
+
+  // ── INSTRUCTIONS ──
+  var instrChildren = [];
+  var instructions = post.instructions || [];
+  instructions.forEach(function(instr, i) {
+    if (isAll || isEN) instrChildren.push(bulletPara(instr.en || '', 18, TXD));
+    if ((isAll || isHI) && instr.hi) instrChildren.push(bulletPara(instr.hi, isAll ? 16 : 18, isAll ? "555555" : TXD));
+    if ((isAll || isOD) && instr.od) instrChildren.push(bulletPara(instr.od, isAll ? 16 : 18, isAll ? "777777" : TXD));
+    if (isAll && i < instructions.length - 1) instrChildren.push(new Paragraph({ spacing: { before: 50, after: 0 }, children: [] }));
+  });
+
+  var COMMON_EN = [
+    "Remain alert and vigilant during the entire shift.",
+    "Wear proper uniform and identity card while on duty — no exceptions.",
+    "Maintain discipline, professionalism, and courteous behaviour at all times.",
+    "Ensure dignity, safety, and respectful conduct towards female employees and visitors.",
+    "Do not leave the post without permission from the Supervisor.",
+    "Ensure all registers are updated clearly and accurately.",
+    "Follow all safety, security, and emergency procedures of the company.",
+    "Immediately report any unsafe act, suspicious activity, fire, accident, or emergency.",
+    "Conduct proper handover of charge and information to the relieving guard at shift change."
+  ];
+
+  // ── DOC BODY ──
+  var children = [];
+
+  // Title banner
+  children.push(new Table({
+    width: { size: CW, type: WidthType.DXA }, columnWidths: [CW],
+    borders: { top: nb(), bottom: nb(), left: nb(), right: nb(), insideH: nb(), insideV: nb() },
+    rows: [new TableRow({ children: [new TableCell({
+      shading: { fill: NAV, type: ShadingType.CLEAR }, borders: NB,
+      width: { size: CW, type: WidthType.DXA },
+      margins: { top: 140, bottom: 100, left: 240, right: 240 },
+      children: [
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [tx("POST ORDER", { size: 30, bold: true, color: WHT, characterSpacing: 120 })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 50 }, children: [tx(post.num + "  —  " + (isAll ? post.titleEN : titleText), { size: 20, color: OR, bold: true })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 30 }, children: [tx(isAll ? post.subEN : subText, { size: 15, color: "AAAAAA" })] }),
+      ]
+    })]})]
+  }));
+  children.push(new Paragraph({ spacing: { before: 160, after: 0 }, children: [] }));
+
+  // Meta table
+  children.push(new Table({
+    width: { size: CW, type: WidthType.DXA },
+    columnWidths: [1500, 3453, 1500, 3453],
+    borders: { top: sb("CCCCCC"), bottom: sb("CCCCCC"), left: sb("CCCCCC"), right: sb("CCCCCC"), insideH: sb("CCCCCC"), insideV: sb("CCCCCC") },
+    rows: [
+      new TableRow({ children: [
+        new TableCell({ shading:{fill:LBL,type:ShadingType.CLEAR}, borders:NB, width:{size:1500,type:WidthType.DXA}, margins:{top:60,bottom:60,left:100,right:80}, children:[new Paragraph({children:[tx("Post",{size:15,bold:true,color:NAV})]})] }),
+        new TableCell({ borders:NB, width:{size:3453,type:WidthType.DXA}, margins:{top:60,bottom:60,left:100,right:80}, children:[new Paragraph({children:[tx(post.num,{size:15,color:TXD})]})] }),
+        new TableCell({ shading:{fill:LBL,type:ShadingType.CLEAR}, borders:NB, width:{size:1500,type:WidthType.DXA}, margins:{top:60,bottom:60,left:100,right:80}, children:[new Paragraph({children:[tx("Reporting To",{size:15,bold:true,color:NAV})]})] }),
+        new TableCell({ borders:NB, width:{size:3453,type:WidthType.DXA}, margins:{top:60,bottom:60,left:100,right:80}, children:[new Paragraph({children:[tx("Security Supervisor / Shift In-Charge",{size:15,color:TXD})]})] }),
+      ]}),
+      new TableRow({ children: [
+        new TableCell({ shading:{fill:LBL,type:ShadingType.CLEAR}, borders:NB, width:{size:1500,type:WidthType.DXA}, margins:{top:60,bottom:60,left:100,right:80}, children:[new Paragraph({children:[tx("Language",{size:15,bold:true,color:NAV})]})] }),
+        new TableCell({ borders:NB, width:{size:3453,type:WidthType.DXA}, margins:{top:60,bottom:60,left:100,right:80}, children:[new Paragraph({children:[tx(isAll?"English / Hindi / Odia":isHI?"Hindi":"isOD"==="isOD"?"Odia":"English",{size:15,color:TXD})]})] }),
+        new TableCell({ shading:{fill:LBL,type:ShadingType.CLEAR}, borders:NB, width:{size:1500,type:WidthType.DXA}, margins:{top:60,bottom:60,left:100,right:80}, children:[new Paragraph({children:[tx("Effective Date",{size:15,bold:true,color:NAV})]})] }),
+        new TableCell({ borders:NB, width:{size:3453,type:WidthType.DXA}, margins:{top:60,bottom:60,left:100,right:80}, children:[new Paragraph({children:[tx(new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),{size:15,color:TXD})]})] }),
+      ]}),
+    ]
+  }));
+  children.push(new Paragraph({ spacing: { before: 180, after: 0 }, children: [] }));
+
+  // Section 1
+  children.push(sectionHeading("1", isAll ? post.titleEN : titleText));
+  children.push(new Paragraph({ spacing: { before: 80, after: 0 }, children: [] }));
+  instrChildren.forEach(function(c){ children.push(c); });
+  children.push(new Paragraph({ spacing: { before: 160, after: 0 }, children: [] }));
+
+  // Section 2 — Common Instructions
+  children.push(sectionHeading("2", "Common Instructions for All Security Guards"));
+  children.push(new Paragraph({ spacing: { before: 80, after: 0 }, children: [] }));
+  COMMON_EN.forEach(function(ci){ children.push(bulletPara(ci)); });
+  children.push(new Paragraph({ spacing: { before: 160, after: 0 }, children: [] }));
+
+  // Section 3 — Contacts (if available)
+  if (contactLines.length) {
+    children.push(sectionHeading("3", "Emergency Contact Numbers"));
+    children.push(new Paragraph({ spacing: { before: 80, after: 0 }, children: [] }));
+    contactLines.forEach(function(cl) {
+      var parts = cl.split(': ');
+      var lbl = parts[0]; var num = parts.slice(1).join(': ');
+      children.push(new Paragraph({
+        spacing: { before: 50, after: 50 },
+        children: [
+          tx(lbl + ': ', { size: 17, bold: true, color: NAV }),
+          tx(num, { size: 17, color: OR, bold: true })
+        ]
+      }));
+    });
+    children.push(new Paragraph({ spacing: { before: 140, after: 0 }, children: [] }));
+  }
+
+  // Acknowledgement
+  children.push(new Table({
+    width: { size: CW, type: WidthType.DXA }, columnWidths: [CW],
+    borders: { top: sb(OR,6), bottom: sb(OR,6), left: sb(OR,6), right: sb(OR,6), insideH: nb(), insideV: nb() },
+    rows: [new TableRow({ children: [new TableCell({
+      shading: { fill: LOR, type: ShadingType.CLEAR }, borders: NB,
+      width: { size: CW, type: WidthType.DXA },
+      margins: { top: 80, bottom: 80, left: 200, right: 200 },
+      children: [
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [tx("ACKNOWLEDGEMENT", { size: 17, bold: true, color: NAV, characterSpacing: 60 })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 50 }, children: [tx("I have read, understood, and agree to comply with all instructions in this Post Order.", { size: 15, color: TXM })] }),
+        new Paragraph({ spacing: { before: 80 }, children: [
+          tx("Guard Name: _______________________   ", { size: 15 }),
+          tx("Signature: ___________________   ", { size: 15 }),
+          tx("Date: ______________", { size: 15 }),
+        ]})
+      ]
+    })]})]
+  }));
+  children.push(new Paragraph({ spacing: { before: 120, after: 0 }, children: [] }));
+
+  // Divider + sign-off
+  children.push(new Paragraph({
+    border: { top: { style: BorderStyle.SINGLE, size: 4, color: OR, space: 6 } },
+    spacing: { before: 20, after: 100 }, children: []
+  }));
+  var hw = Math.floor((CW - 600) / 2);
+  children.push(new Table({
+    width: { size: CW, type: WidthType.DXA },
+    columnWidths: [hw, 600, hw],
+    borders: { top: nb(), bottom: nb(), left: nb(), right: nb(), insideH: nb(), insideV: nb() },
+    rows: [new TableRow({ children: [
+      new TableCell({ borders: { top:nb(), bottom:sb(NAV,8), left:nb(), right:nb() },
+        width: { size: hw, type: WidthType.DXA }, margins: { top: 500, bottom: 80, left: 120, right: 120 },
+        children: [
+          new Paragraph({ children: [tx("Prepared By", { size: 16, bold: true, color: NAV })] }),
+          new Paragraph({ spacing: { before: 40 }, children: [tx("Name & Designation  |  Date: __________", { size: 14, italics: true, color: "888888" })] }),
+        ]
+      }),
+      new TableCell({ borders: NB, width: { size: 600, type: WidthType.DXA }, children: [new Paragraph({ children: [] })] }),
+      new TableCell({ borders: { top:nb(), bottom:sb(NAV,8), left:nb(), right:nb() },
+        width: { size: hw, type: WidthType.DXA }, margins: { top: 500, bottom: 80, left: 120, right: 120 },
+        children: [
+          new Paragraph({ children: [tx("Approved By", { size: 16, bold: true, color: NAV })] }),
+          new Paragraph({ spacing: { before: 40 }, children: [tx("Name & Designation  |  Date: __________", { size: 14, italics: true, color: "888888" })] }),
+        ]
+      }),
+    ]})]
+  }));
+
+  // ── BUILD ──
+  try {
+    var doc = new Document({
+      numbering: { config: [
+        { reference: "bullets", levels: [{ level: 0, format: LevelFormat.BULLET, text: "\u25b8",
+            alignment: AlignmentType.LEFT,
+            style: { paragraph: { indent: { left: 520, hanging: 300 } }, run: { font: "Arial", color: OR, size: 20 } } }] }
+      ]},
+      styles: { default: { document: { run: { font: "Arial", size: 18 } } } },
+      sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 800, right: 1000, bottom: 700, left: 1000 } } },
+        headers: { default: pageHeader },
+        footers: { default: pageFooter },
+        children: children
+      }]
+    });
+
+    var blob = await Packer.toBlob(doc);
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = "APAR_PostOrder_" + post.num.replace(/\s+/g, "_") + "_" + post.titleEN.replace(/[^a-zA-Z0-9]/g, "_").slice(0, 30) + ".docx";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+    showWordToast('Word document saved!', 3500);
+  } catch(err) {
+    console.error('Word export error:', err);
+    showWordToast('Export failed — see browser console.', 3000);
+  }
+}
+
+function sharePost() {
+  const url = getPostUrl(currentPost);
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => alert('✅ Link copied!\n' + url));
+  } else { prompt('Copy this link:', url); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   QR VIEW
+══════════════════════════════════════════════════════════ */
+function buildQRView() {
+  const baseUrl = getBaseUrl();
+  document.getElementById('baseUrlDisplay').textContent = baseUrl;
+  const grid = document.getElementById('qrGrid');
+  grid.innerHTML = POSTS.map(p =>
+    `<div class="qr-print-card">
+      <div class="qr-print-icon">${p.icon}</div>
+      <div class="qr-print-post">${p.num}</div>
+      <div class="qr-print-title">${esc(p.titleEN)}</div>
+      <div class="qr-print-sub">${esc(p.subEN)}</div>
+      <div class="qr-code-wrap" id="qrprint-${p.id}"></div>
+      <div class="qr-print-url">${esc(getPostUrl(p.id))}</div>
+      <div class="qr-print-hint">📷 Scan with Mobile Camera</div>
+    </div>`
+  ).join('');
+  setTimeout(() => {
+    POSTS.forEach(p => {
+      const el = document.getElementById('qrprint-' + p.id);
+      if (el && !el.hasChildNodes()) {
+        try { new QRCode(el, { text: getPostUrl(p.id), width: 160, height: 160, colorDark: '#141414', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch(e) {}
+      }
+    });
+  }, 200);
+}
+
+/* ══════════════════════════════════════════════════════════
+   EXPORT VIEW
+══════════════════════════════════════════════════════════ */
+function buildExportView() {
+  const grid = document.getElementById('exportPostGrid');
+  grid.innerHTML = POSTS.map(p =>
+    `<div class="post-dl-btn" onclick="downloadSinglePostHTML('${p.id}')">
+      <div class="dl-icon">${p.icon}</div>
+      <div class="dl-info"><div class="dl-num">${esc(p.num)}</div><div class="dl-title">${esc(p.titleEN)}</div></div>
+      <span style="font-size:18px;color:var(--gold);">⬇</span>
+    </div>`
+  ).join('');
+}
+
+/* ══════════════════════════════════════════════════════════
+   STANDALONE HTML PAGE GENERATOR
+══════════════════════════════════════════════════════════ */
+function generatePostHTML(post) {
+  const ec = loadEmergContacts();
+  const contacts = post.contacts || {};
+
+  // Build contact chips HTML for standalone page
+  const contactEntries = [];
+  Object.values(contacts).forEach(c => {
+    if (c.num && c.num.trim()) {
+      contactEntries.push(`
+        <div class="contact-chip">
+          <span class="c-name">${c.label}</span>
+          <a href="tel:${c.num.replace(/\s/g,'')}" class="c-num">${c.num}</a>
+        </div>`);
+    }
+  });
+  // Fallback to global contacts
+  if (!contactEntries.length) {
+    [{ label: 'Control Room', num: ec.scr }, { label: 'Fire & Safety', num: ec.fire }, { label: 'Medical', num: ec.med }, { label: 'Supervisor', num: ec.sup }].forEach(c => {
+      if (c.num && !c.num.includes('XXXX')) {
+        contactEntries.push(`<div class="contact-chip"><span class="c-name">${c.label}</span><a href="tel:${c.num.replace(/\s/g,'')}" class="c-num">${c.num}</a></div>`);
+      }
+    });
+  }
+  const contactsHTML = contactEntries.length > 0
+    ? `<div class="contacts-bar"><div class="contacts-label">📞 Emergency Contacts</div>${contactEntries.join('')}</div>`
+    : '';
+
+  const instrHTML = post.instructions.map((ins, i) => `
+    <div class="instr-row">
+      <div class="instr-num">${i + 1}</div>
+      <div class="instr-body">
+        <div class="instr-en">${ins.en}</div>
+        <div class="instr-hi">${ins.hi}</div>
+        <div class="instr-od">${ins.od}</div>
+      </div>
+    </div>`).join('');
+
+  const commonHTML = COMMON_INSTRUCTIONS.map(c => `
+    <div class="common-item">
+      <div class="ci-en">${c.en}</div>
+      <div class="ci-hi">${c.hi}</div>
+      <div class="ci-od">${c.od}</div>
+    </div>`).join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APAR Industries – ${post.num}: ${post.titleEN}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;700&family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'IBM Plex Sans',sans-serif;background:#FEF6E8;color:#1A1A1A;min-height:100vh}
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:4px solid #F5A623;padding:0 20px;display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(245,166,35,.18)}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.brand-text{font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:14px;color:#1A1A1A}
+.brand-sub{font-size:9.5px;color:#6B6B6B;display:block;line-height:1.2}
+.brand-div{width:1px;height:34px;background:#E0C080}
+.topbar-badge{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;background:#F5A623;color:#fff;padding:3px 10px;border-radius:20px;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+/* HERO */
+.hero{background:linear-gradient(135deg,#1A1A1A 0%,#0d1117 60%,#1a0a2e 100%);padding:28px 20px 0;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(245,166,35,.015) 40px,rgba(245,166,35,.015) 80px)}
+.hero-inner{max-width:900px;margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:20px}
+.hero-badge{display:inline-block;background:#F5A623;color:#1A1A1A;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:20px;text-transform:uppercase;margin-bottom:8px}
+.hero-title{font-family:'Rajdhani',sans-serif;font-size:clamp(22px,5vw,32px);font-weight:700;color:#fff;line-height:1.15;margin-bottom:6px}
+.hero-sub{font-size:12px;color:#F5A623;line-height:1.5}
+.hero-sub .hi{font-family:'Noto Sans Devanagari',sans-serif}
+.hero-sub .od{font-family:'Noto Sans Oriya',sans-serif}
+.hero-icon{font-size:42px;background:rgba(245,166,35,.1);border:2px solid rgba(245,166,35,.2);border-radius:12px;padding:12px 16px;flex-shrink:0}
+.stripe{height:4px;background:linear-gradient(90deg,#F5A623 0%,#C8102E 60%,#F5A623 100%)}
+/* CONTACTS */
+.contacts-bar{background:linear-gradient(135deg,#0a1628,#111c35);padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:900px;margin:0 auto}
+.contacts-label{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;color:#F5A623;letter-spacing:.8px;text-transform:uppercase;flex-shrink:0}
+.contact-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(245,166,35,.2);border-radius:20px;padding:4px 10px}
+.c-name{font-size:10px;color:#aaa}
+.c-num{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#F5A623;font-weight:600;text-decoration:none}
+.c-num:hover{text-decoration:underline;color:#FFD166}
+/* BODY */
+.body-wrap{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+.sec-label{display:inline-flex;align-items:center;gap:6px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.8px;color:#F5A623;text-transform:uppercase;background:#FEF0D4;border:1px solid #F0D9A8;border-radius:6px;padding:5px 12px;margin-bottom:12px}
+.instr-row{display:flex;gap:12px;border:1px solid #F0D9A8;border-radius:8px;overflow:hidden;margin-bottom:8px;background:#fff}
+.instr-num{background:#FEF0D4;color:#F5A623;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;padding:12px 14px;flex-shrink:0;display:flex;align-items:flex-start;justify-content:center;min-width:40px;border-right:1px solid #F0D9A8}
+.instr-body{padding:12px;flex:1}
+.instr-en{font-size:14px;line-height:1.55;color:#111;padding-bottom:8px;border-bottom:1px solid #F0D9A8;margin-bottom:8px}
+.instr-hi{font-family:'Noto Sans Devanagari',sans-serif;font-size:13px;line-height:1.7;color:#222;padding-bottom:8px;border-bottom:1px solid #F0D9A8;margin-bottom:8px}
+.instr-od{font-family:'Noto Sans Oriya',sans-serif;font-size:12.5px;line-height:1.75;color:#333}
+/* Common */
+.common-wrap{background:linear-gradient(135deg,#1A1A1A,#252525);border-radius:12px;padding:18px;margin-top:22px}
+.common-wrap .sec-label{color:#F5A623;background:rgba(245,166,35,.1);border-color:rgba(245,166,35,.3)}
+.common-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:580px){.common-grid{grid-template-columns:1fr}}
+.common-item{background:rgba(255,255,255,.05);border:1px solid rgba(245,166,35,.15);border-left:3px solid #F5A623;border-radius:6px;padding:8px 12px}
+.ci-en{font-size:13px;color:#ddd;line-height:1.5}
+.ci-hi{font-family:'Noto Sans Devanagari',sans-serif;font-size:12px;color:#ccc;line-height:1.65;margin-top:3px}
+.ci-od{font-family:'Noto Sans Oriya',sans-serif;font-size:11.5px;color:#bbb;margin-top:3px}
+/* Footer */
+.footer{background:#1A1A1A;padding:16px 20px;text-align:center;margin-top:32px}
+.footer-content{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.footer-text{font-size:11px;color:#666}
+.footer-motto{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:#F5A623;letter-spacing:.5px}
+/* Print */
+@media print{.topbar{position:static}.contacts-bar{background:none;border:1px solid #ddd;border-radius:8px;margin:8px 0}.contact-chip{border:1px solid #ddd}.c-num{color:#000}}
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <a class="brand" href="javascript:history.back()">
+    <svg width="160" height="48" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg" style="height:44px;width:auto">
+      <polygon points="14,2 22,10 14,18 6,10" fill="#F5A623"/>
+      <polygon points="34,2 42,10 34,18 26,10" fill="#F5A623"/>
+      <polygon points="14,20 22,28 14,36 6,28" fill="#F5A623"/>
+      <polygon points="34,20 42,28 34,36 26,28" fill="#F5A623"/>
+      <polygon points="14,38 22,46 14,54 6,46" fill="#F5A623"/>
+      <rect x="24" y="40" width="13" height="13" fill="#C8102E"/>
+      <text x="56" y="46" font-family="'IBM Plex Sans',Arial Black,sans-serif" font-weight="900" font-size="34" fill="#1A1A1A" letter-spacing="-1">APAR</text>
+      <text x="57" y="59" font-family="'IBM Plex Sans',Arial,sans-serif" font-weight="400" font-size="9.5" fill="#6B6B6B">Tomorrow's solutions today</text>
+    </svg>
+    <div class="brand-div"></div>
+    <div class="brand-text">Security Post Orders<span class="brand-sub">Jharsuguda Plant · Security Dept</span></div>
+  </a>
+  <div class="topbar-badge">${post.icon} ${post.num}</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">${post.num}</div>
+      <h1 class="hero-title">${post.titleEN}</h1>
+      <div class="hero-sub">
+        ${post.subEN}<br>
+        <span class="hi">${post.subHI}</span><br>
+        <span class="od">${post.subOD}</span>
+      </div>
+    </div>
+    <div class="hero-icon">${post.icon}</div>
+  </div>
+  <div class="stripe"></div>
+</div>
+
+${contactsHTML ? `<div style="background:linear-gradient(135deg,#0a1628,#111c35)"><div style="max-width:900px;margin:0 auto">${contactsHTML}</div></div>` : ''}
+
+<div class="body-wrap">
+  <div class="sec-label">📋 Primary Responsibilities — Post Duties</div>
+  ${instrHTML}
+
+  <div class="common-wrap">
+    <div class="sec-label">✅ Common Instructions — All Guards</div>
+    <div class="common-grid">${commonHTML}</div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-content">
+    <svg width="80" height="24" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="14,2 22,10 14,18 6,10" fill="#F5A623"/>
+      <polygon points="34,2 42,10 34,18 26,10" fill="#F5A623"/>
+      <polygon points="14,20 22,28 14,36 6,28" fill="#F5A623"/>
+      <polygon points="34,20 42,28 34,36 26,28" fill="#F5A623"/>
+      <polygon points="14,38 22,46 14,54 6,46" fill="#F5A623"/>
+      <rect x="24" y="40" width="13" height="13" fill="#C8102E"/>
+      <text x="56" y="46" font-family="Arial Black,sans-serif" font-weight="900" font-size="34" fill="#aaa" letter-spacing="-1">APAR</text>
+    </svg>
+    <span class="footer-text">APAR Industries Ltd · Jharsuguda Plant · Security Department</span>
+    <span class="footer-motto">⭐ Once a Fauji, Always a Fauji</span>
+  </div>
+</footer>
+
+<!-- Word Export Toast -->
+<div class="word-toast" id="wordToast"><span>📄</span><span id="wordToastMsg">Generating Word document…</span></div>
+</body>
+</html>`;
+}
+
+function downloadSinglePostHTML(postId) {
+  const post = POSTS.find(p => p.id === postId) || POSTS.find(p => p.id === currentPost);
+  if (!post) return;
+  const html = generatePostHTML(post);
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = post.id + '.html';
+  a.click();
+}
+
+function downloadSinglePostPage() {
+  downloadSinglePostHTML(currentPost);
+}
+
+async function downloadAllPostPages() {
+  // Try to use JSZip if available, else download one by one with delay
+  const hasJSZip = typeof JSZip !== 'undefined';
+  if (hasJSZip) {
+    const zip = new JSZip();
+    POSTS.forEach(p => { zip.file(p.id + '.html', generatePostHTML(p)); });
+    const content = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(content);
+    a.download = 'APAR_SecurityPosts.zip';
+    a.click();
+  } else {
+    // Download individually with small delay
+    for (let i = 0; i < POSTS.length; i++) {
+      const p = POSTS[i];
+      const html = generatePostHTML(p);
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = p.id + '.html';
+      a.click();
+      await new Promise(res => setTimeout(res, 400));
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ADMIN
+══════════════════════════════════════════════════════════ */
+function adminAccess() {
+  if (isAdminLoggedIn) { showView('admin'); buildAdminView(); }
+  else {
+    document.getElementById('adminModal').classList.add('open');
+    setTimeout(() => document.getElementById('adminUser').focus(), 100);
+  }
+}
+function doLogin() {
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  if (u === ADMIN_CREDS.user && p === ADMIN_CREDS.pass) {
+    isAdminLoggedIn = true;
+    document.getElementById('adminModal').classList.remove('open');
+    document.getElementById('adminNavBtn').classList.add('active');
+    document.getElementById('adminNavBtn').textContent = '⚙️ Admin';
+    document.getElementById('loginErr').style.display = 'none';
+    showView('admin'); buildAdminView();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('adminPass').value = '';
+  }
+}
+
+function buildAdminView() {
+  const sel = document.getElementById('adminPostSelector');
+  sel.innerHTML = POSTS.map(p =>
+    `<button class="admin-post-btn ${p.id === currentAdminPost ? 'active' : ''}" onclick="selectAdminPost('${p.id}')">${p.icon} ${p.num}</button>`
+  ).join('');
+  renderAdminEditor(currentAdminPost);
+}
+function selectAdminPost(postId) {
+  currentAdminPost = postId;
+  document.querySelectorAll('.admin-post-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderAdminEditor(postId);
+}
+
+function renderAdminEditor(postId) {
+  const post = POSTS.find(p => p.id === postId);
+  if (!post) return;
+  const ec = loadEmergContacts();
+
+  const instrRows = post.instructions.map((ins, i) =>
+    `<div class="admin-instr-row">
+      <div class="admin-instr-idx"><span>Instruction ${i+1}</span><span>📝 Editable</span></div>
+      <div class="admin-instr-fields">
+        <div class="admin-field"><label>🇬🇧 English</label><textarea id="ae-en-${i}" rows="3">${esc(ins.en)}</textarea></div>
+        <div class="admin-field"><label>🇮🇳 Hindi</label><textarea id="ae-hi-${i}" class="hi-field" rows="3">${esc(ins.hi)}</textarea></div>
+        <div class="admin-field"><label>🏛️ Odia</label><textarea id="ae-od-${i}" class="od-field" rows="3">${esc(ins.od)}</textarea></div>
+      </div>
+    </div>`
+  ).join('');
+
+  // Per-post contact fields
+  const contactFields = post.contacts ? Object.entries(post.contacts).map(([key, c]) =>
+    `<div class="pca-field">
+      <label>📞 ${esc(c.label)}</label>
+      <input type="tel" id="pc-${postId}-${key}" value="${esc(c.num || '')}" placeholder="+91-XXXX-XXXXXX">
+      <div class="pca-hint">Tap-to-call on post page</div>
+    </div>`
+  ).join('') : '';
+
+  document.getElementById('adminEditorArea').innerHTML = `
+    <div class="admin-editor">
+      <div class="admin-editor-head">
+        <h3>${post.icon} ${esc(post.titleEN)} — <span style="color:#F5A623">${post.num}</span></h3>
+        <span class="edit-badge">Admin Mode</span>
+      </div>
+      <div class="admin-editor-body">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Edit instructions below. Contact numbers set here will show on this post's page and on exported HTML files.</p>
+        ${instrRows}
+      </div>
+      <div class="admin-save-bar">
+        <button class="admin-save-btn" onclick="saveAdminEdits('${postId}')">💾 Save Changes</button>
+        <button class="admin-reset-btn" onclick="resetPost('${postId}')">↩ Reset to Default</button>
+        <span class="admin-status" id="adminSaveStatus">✅ Saved!</span>
+      </div>
+    </div>
+
+    <!-- PER-POST CONTACTS EDITOR -->
+    <div class="post-contacts-admin">
+      <div class="pca-title">📞 Contact Numbers — ${esc(post.titleEN)}</div>
+      <div class="pca-sub">These numbers will appear on the quick-contacts bar for <strong>${post.num}</strong> and on the exported standalone HTML page for this post. They are specific to this post.</div>
+      <div class="post-contacts-grid">${contactFields}</div>
+      <div class="pca-global-note">💡 These are <strong>post-specific</strong> contacts. If left blank, the global Emergency Contacts below will be shown instead.</div>
+    </div>
+
+    <!-- GLOBAL EMERGENCY CONTACTS -->
+    <div class="admin-editor" style="margin-top:20px;">
+      <div class="admin-editor-head">
+        <h3>🚨 Global Emergency Contacts <span style="font-weight:400;font-size:13px;color:var(--muted)">(shown on Home page & as fallback)</span></h3>
+      </div>
+      <div class="admin-editor-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;">
+          ${[
+            { label: 'Security Control Room', key: 'scr', val: ec.scr },
+            { label: 'Fire & Safety', key: 'fire', val: ec.fire },
+            { label: 'Plant Medical', key: 'med', val: ec.med },
+            { label: 'Security Supervisor', key: 'sup', val: ec.sup }
+          ].map(f => `
+            <div class="admin-field" style="border:1px solid var(--gold-brd);border-radius:8px;padding:10px;">
+              <label>${esc(f.label)}</label>
+              <input type="tel" id="adm-ec-${f.key}" value="${esc(f.val)}" style="width:100%;padding:8px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;font-family:'IBM Plex Mono',monospace;" placeholder="+91-XXXX-XXXXXX">
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="admin-save-bar">
+        <button class="admin-save-btn" onclick="saveAllContacts('${postId}')">💾 Save All Contacts</button>
+        <span class="admin-status" id="adminContactStatus">✅ Contacts saved!</span>
+      </div>
+    </div>
+
+    <!-- COMMON INSTRUCTIONS -->
+    <div class="admin-common-section">
+      <h4>✅ Common Instructions <span>(applied to all posts)</span></h4>
+      <div class="admin-editor" style="margin-top:0;">
+        <div class="admin-editor-body">
+          ${COMMON_INSTRUCTIONS.map((c,i) => `
+            <div class="admin-instr-row">
+              <div class="admin-instr-idx"><span>Common ${i+1}</span><span>📝 Editable</span></div>
+              <div class="admin-instr-fields">
+                <div class="admin-field"><label>🇬🇧 English</label><textarea id="ace-en-${i}" rows="2">${esc(c.en)}</textarea></div>
+                <div class="admin-field"><label>🇮🇳 Hindi</label><textarea id="ace-hi-${i}" class="hi-field" rows="2">${esc(c.hi)}</textarea></div>
+                <div class="admin-field"><label>🏛️ Odia</label><textarea id="ace-od-${i}" class="od-field" rows="2">${esc(c.od)}</textarea></div>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="admin-save-bar">
+          <button class="admin-save-btn" onclick="saveCommonEdits()">💾 Save Common Instructions</button>
+          <span class="admin-status" id="adminCommonStatus">✅ Saved!</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveAdminEdits(postId) {
+  const post = POSTS.find(p => p.id === postId);
+  if (!post) return;
+  post.instructions = post.instructions.map((ins, i) => ({
+    en: document.getElementById(`ae-en-${i}`)?.value || ins.en,
+    hi: document.getElementById(`ae-hi-${i}`)?.value || ins.hi,
+    od: document.getElementById(`ae-od-${i}`)?.value || ins.od
+  }));
+  saveData(POSTS);
+  const st = document.getElementById('adminSaveStatus');
+  st.classList.add('show'); setTimeout(() => st.classList.remove('show'), 3000);
+  buildHomeGrid();
+}
+
+function saveAllContacts(postId) {
+  const post = POSTS.find(p => p.id === postId);
+  if (!post) return;
+
+  // Save per-post contacts
+  if (post.contacts) {
+    Object.entries(post.contacts).forEach(([key, c]) => {
+      const el = document.getElementById(`pc-${postId}-${key}`);
+      if (el) post.contacts[key].num = el.value.trim();
+    });
+  }
+  saveData(POSTS);
+
+  // Save global emergency contacts
+  const ec = loadEmergContacts();
+  ['scr','fire','med','sup'].forEach(k => {
+    const el = document.getElementById('adm-ec-' + k);
+    if (el) ec[k] = el.value;
+  });
+  saveEmergContacts(ec);
+
+  const st = document.getElementById('adminContactStatus');
+  st.classList.add('show'); setTimeout(() => st.classList.remove('show'), 3000);
+  buildHomeGrid();
+}
+
+function saveCommonEdits() {
+  COMMON_INSTRUCTIONS.forEach((c, i) => {
+    COMMON_INSTRUCTIONS[i].en = document.getElementById(`ace-en-${i}`)?.value || c.en;
+    COMMON_INSTRUCTIONS[i].hi = document.getElementById(`ace-hi-${i}`)?.value || c.hi;
+    COMMON_INSTRUCTIONS[i].od = document.getElementById(`ace-od-${i}`)?.value || c.od;
+  });
+  try { localStorage.setItem('apar_common', JSON.stringify(COMMON_INSTRUCTIONS)); } catch(e) {}
+  const st = document.getElementById('adminCommonStatus');
+  st.classList.add('show'); setTimeout(() => st.classList.remove('show'), 3000);
+}
+
+function resetPost(postId) {
+  if (!confirm('Reset this post to default? This cannot be undone.')) return;
+  const idx = POSTS.findIndex(p => p.id === postId);
+  const def = DEFAULT_POSTS.find(p => p.id === postId);
+  if (idx >= 0 && def) {
+    POSTS[idx].instructions = JSON.parse(JSON.stringify(def.instructions));
+    saveData(POSTS); renderAdminEditor(postId);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   QR CODE GENERATOR — Full Feature Implementation
+   Uses: qrcodejs (already loaded), Canvas API, localStorage
+══════════════════════════════════════════════════════════ */
+
+// ─── State ───────────────────────────────────────────────
+const QRState = {
+  currentUrl: '',
+  currentQRDataURL: null,
+  logoDataURL: null,
+  generated: false,
+  genCount: parseInt(localStorage.getItem('apar_qrgen_count') || '0'),
+  dlCount:  parseInt(localStorage.getItem('apar_qrgen_dl')    || '0'),
+  history:  JSON.parse(localStorage.getItem('apar_qrgen_history') || '[]'),
+  customOpen: false,
+  liveUpdateTimer: null,
+};
+
+// ─── URL Validation ──────────────────────────────────────
+function isValidUrl(str) {
+  try {
+    const u = new URL(str);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch { return false; }
+}
+
+function onUrlChange() {
+  const val = document.getElementById('qrUrlInput').value.trim();
+  const field = document.getElementById('qrUrlInput');
+  const msg   = document.getElementById('urlValidMsg');
+  msg.className = 'url-validation-msg';
+  msg.textContent = '';
+
+  if (!val) {
+    field.className = 'url-input-field';
+    return;
+  }
+  if (!val.startsWith('http://') && !val.startsWith('https://')) {
+    field.className = 'url-input-field warn';
+    msg.className   = 'url-validation-msg show warn';
+    msg.innerHTML   = '⚠️ URL should start with https:// for security';
+  } else if (!isValidUrl(val)) {
+    field.className = 'url-input-field error';
+    msg.className   = 'url-validation-msg show err';
+    msg.innerHTML   = '❌ Invalid URL format — check for typos';
+  } else {
+    field.className = 'url-input-field valid';
+    msg.className   = 'url-validation-msg show ok';
+    msg.innerHTML   = '✅ Valid URL detected — ready to generate';
+  }
+
+  // Live update if QR already generated
+  if (QRState.generated && isValidUrl(val)) {
+    clearTimeout(QRState.liveUpdateTimer);
+    QRState.liveUpdateTimer = setTimeout(liveUpdateQR, 600);
+  }
+}
+
+// ─── Paste from clipboard ────────────────────────────────
+async function pasteFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('qrUrlInput').value = text;
+    onUrlChange();
+    if (isValidUrl(text.trim())) setTimeout(generateQR, 200);
+  } catch(e) {
+    // Fallback: focus the field
+    document.getElementById('qrUrlInput').focus();
+    document.getElementById('qrUrlInput').select();
+  }
+}
+
+// ─── QR Generation Core ──────────────────────────────────
+function generateQR(isUpdate) {
+  const urlRaw = document.getElementById('qrUrlInput').value.trim();
+
+  // Validate
+  if (!urlRaw) {
+    showValidationError('⚠️ Please enter a URL first');
+    document.getElementById('qrUrlInput').focus();
+    return;
+  }
+  if (!isValidUrl(urlRaw)) {
+    showValidationError('❌ Please enter a valid URL (must start with https://)');
+    document.getElementById('qrUrlInput').focus();
+    return;
+  }
+
+  // Show loading
+  setLoadingState(true);
+
+  // Small delay for animation feel
+  setTimeout(() => {
+    try {
+      renderQRToCanvas(urlRaw, () => {
+        QRState.currentUrl = urlRaw;
+        QRState.generated  = true;
+        QRState.genCount++;
+        localStorage.setItem('apar_qrgen_count', QRState.genCount);
+
+        // Enable buttons
+        document.getElementById('updateBtn').disabled   = false;
+        document.getElementById('downloadBtn').disabled = false;
+        document.getElementById('copyUrlBtn').disabled  = false;
+
+        // Update preview URL
+        const disp = urlRaw.length > 40 ? urlRaw.slice(0,37) + '…' : urlRaw;
+        document.getElementById('qrPreviewUrl').textContent = disp;
+
+        // Stats
+        document.getElementById('statGenCount').textContent = QRState.genCount;
+
+        // Add to history
+        addToHistory(urlRaw);
+
+        // Show success
+        showSuccessToast(isUpdate ? '🔄 QR Code updated for new URL' : '⚡ QR Code generated successfully');
+
+        setLoadingState(false);
+      });
+    } catch(e) {
+      setLoadingState(false);
+      showValidationError('❌ Failed to generate QR — try a shorter URL');
+    }
+  }, 350);
+}
+
+function updateQR() {
+  generateQR(true);
+}
+
+// ─── Canvas-based QR Renderer ────────────────────────────
+function renderQRToCanvas(url, callback) {
+  const size    = Math.max(128, Math.min(512, parseInt(document.getElementById('qrSize')?.value)  || 280));
+  const color   = document.getElementById('qrColor')?.value   || '#1A1A1A';
+  const bg      = document.getElementById('qrBgColor')?.value || '#FFFFFF';
+  const ecc     = document.getElementById('qrEcc')?.value     || 'M';
+  const margin  = parseInt(document.getElementById('qrMargin')?.value) || 4;
+  const style   = document.getElementById('qrStyle')?.value   || 'square';
+
+  // Create temp div for qrcodejs
+  const tempDiv = document.createElement('div');
+  tempDiv.style.cssText = 'position:absolute;left:-9999px;top:-9999px;';
+  document.body.appendChild(tempDiv);
+
+  const eccMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
+
+  new QRCode(tempDiv, {
+    text: url,
+    width: size,
+    height: size,
+    colorDark: color,
+    colorLight: bg,
+    correctLevel: eccMap[ecc] || QRCode.CorrectLevel.M,
+  });
+
+  // Wait for qrcodejs to render
+  setTimeout(() => {
+    const srcCanvas = tempDiv.querySelector('canvas');
+    if (!srcCanvas) { document.body.removeChild(tempDiv); callback && callback(); return; }
+
+    // Create output canvas with margin + optional rounded corners
+    const outCanvas = document.getElementById('qrPreviewCanvas');
+    const ctx = outCanvas.getContext('2d');
+    const totalSize = size + margin * 2 * (size/280);
+    outCanvas.width  = totalSize;
+    outCanvas.height = totalSize;
+
+    // Background
+    ctx.fillStyle = bg;
+    if (style === 'rounded') {
+      roundRect(ctx, 0, 0, totalSize, totalSize, 16);
+      ctx.fill();
+    } else {
+      ctx.fillRect(0, 0, totalSize, totalSize);
+    }
+
+    // Draw QR
+    const offset = (totalSize - size) / 2;
+    ctx.drawImage(srcCanvas, offset, offset, size, size);
+
+    // Overlay logo if present
+    if (QRState.logoDataURL) {
+      overlayLogo(ctx, totalSize, () => {
+        finalizeCanvas(outCanvas, url, callback);
+        document.body.removeChild(tempDiv);
+      });
+    } else {
+      finalizeCanvas(outCanvas, url, callback);
+      document.body.removeChild(tempDiv);
+    }
+  }, 150);
+}
+
+function overlayLogo(ctx, size, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const logoSize = size * 0.18;
+    const x = (size - logoSize) / 2;
+    const y = (size - logoSize) / 2;
+    // White circle background
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size/2, size/2, logoSize/2 + 6, 0, Math.PI*2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.restore();
+    ctx.drawImage(img, x, y, logoSize, logoSize);
+    cb && cb();
+  };
+  img.onerror = cb;
+  img.src = QRState.logoDataURL;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function finalizeCanvas(canvas, url, callback) {
+  QRState.currentQRDataURL = canvas.toDataURL('image/png');
+  canvas.style.display = 'block';
+  document.getElementById('qrEmptyState').style.display = 'none';
+  callback && callback();
+}
+
+// ─── Live Update (on color/size change) ──────────────────
+function liveUpdateQR() {
+  if (!QRState.currentUrl && !document.getElementById('qrUrlInput').value.trim()) return;
+  const url = document.getElementById('qrUrlInput').value.trim() || QRState.currentUrl;
+  if (!isValidUrl(url)) return;
+  clearTimeout(QRState.liveUpdateTimer);
+  QRState.liveUpdateTimer = setTimeout(() => {
+    if (QRState.generated) {
+      renderQRToCanvas(url, () => {
+        QRState.currentQRDataURL = document.getElementById('qrPreviewCanvas').toDataURL('image/png');
+      });
+    }
+  }, 200);
+}
+
+// ─── Download ─────────────────────────────────────────────
+function downloadQR() {
+  if (!QRState.currentQRDataURL) return;
+  const link = document.createElement('a');
+  const hostname = (() => { try { return new URL(QRState.currentUrl).hostname.replace(/\./g,'-'); } catch { return 'qrcode'; } })();
+  link.download = `APAR-QR-${hostname}-${Date.now()}.png`;
+  link.href = QRState.currentQRDataURL;
+  link.click();
+  QRState.dlCount++;
+  localStorage.setItem('apar_qrgen_dl', QRState.dlCount);
+  document.getElementById('statDlCount').textContent = QRState.dlCount;
+  showSuccessToast('⬇️ QR Code downloaded successfully!');
+}
+
+// ─── Copy URL ─────────────────────────────────────────────
+async function copyUrl() {
+  const url = QRState.currentUrl;
+  if (!url) return;
+  try {
+    await navigator.clipboard.writeText(url);
+    const btn = document.getElementById('copyUrlBtn');
+    const orig = btn.textContent;
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  } catch(e) {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+}
+
+// ─── Toast & Validation UI ───────────────────────────────
+function showSuccessToast(message) {
+  const toast = document.getElementById('qrSuccessToast');
+  document.getElementById('qrToastSub').textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+function hideToast() {
+  document.getElementById('qrSuccessToast').classList.remove('show');
+}
+
+function showValidationError(msg) {
+  const vmsg = document.getElementById('urlValidMsg');
+  vmsg.className = 'url-validation-msg show err';
+  vmsg.innerHTML = msg;
+  document.getElementById('qrUrlInput').className = 'url-input-field error';
+}
+
+function setLoadingState(loading) {
+  const spinner = document.getElementById('genSpinner');
+  const btnTxt  = document.getElementById('generateBtnTxt');
+  const overlay = document.getElementById('qrLoadingOverlay');
+  const genBtn  = document.getElementById('generateBtn');
+  if (loading) {
+    spinner.classList.add('show');
+    btnTxt.textContent = 'Generating…';
+    genBtn.disabled = true;
+    overlay.classList.add('show');
+  } else {
+    spinner.classList.remove('show');
+    btnTxt.textContent = '⚡ Generate QR Code';
+    genBtn.disabled = false;
+    overlay.classList.remove('show');
+  }
+}
+
+// ─── Custom Panel Toggle ─────────────────────────────────
+function toggleCustomPanel() {
+  QRState.customOpen = !QRState.customOpen;
+  const body   = document.getElementById('customPanelBody');
+  const toggle = document.querySelector('.custom-toggle');
+  body.style.display = QRState.customOpen ? 'block' : 'none';
+  toggle.textContent  = QRState.customOpen ? '▲ Collapse' : '▼ Expand';
+}
+
+function resetCustomization() {
+  document.getElementById('qrColor').value   = '#1A1A1A';
+  document.getElementById('qrBgColor').value = '#FFFFFF';
+  document.getElementById('qrSize').value    = '280';
+  document.getElementById('qrEcc').value     = 'M';
+  document.getElementById('qrStyle').value   = 'square';
+  document.getElementById('qrMargin').value  = '4';
+  QRState.logoDataURL = null;
+  document.getElementById('logoDisplay').innerHTML = `<div class="lup-icon">🏢</div><div class="lup-text">Click to upload company logo<br><span style="color:var(--gold);font-weight:600;">PNG/SVG recommended</span></div>`;
+  liveUpdateQR();
+}
+
+// ─── Logo Upload ─────────────────────────────────────────
+function handleLogoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    QRState.logoDataURL = e.target.result;
+    document.getElementById('logoDisplay').innerHTML = `<img src="${e.target.result}" class="logo-preview-thumb" alt="Logo"><div class="lup-text" style="font-size:10px;margin-top:4px;">${file.name}</div>`;
+    liveUpdateQR();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── QR History ──────────────────────────────────────────
+function addToHistory(url) {
+  // Remove duplicates
+  QRState.history = QRState.history.filter(h => h.url !== url);
+  // Prepend
+  QRState.history.unshift({
+    url,
+    time: new Date().toLocaleString('en-IN', { hour12: true, hour:'2-digit', minute:'2-digit', day:'2-digit', month:'short' }),
+    dataURL: QRState.currentQRDataURL,
+  });
+  // Keep max 10
+  QRState.history = QRState.history.slice(0, 10);
+  localStorage.setItem('apar_qrgen_history', JSON.stringify(
+    QRState.history.map(h => ({ url: h.url, time: h.time })) // Don't persist large dataURLs
+  ));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const count = document.getElementById('historyCount');
+  count.textContent = `(${QRState.history.length})`;
+  if (!QRState.history.length) {
+    list.innerHTML = '<div class="history-empty">No QR codes generated yet.<br>Generate your first QR code above.</div>';
+    return;
+  }
+  list.innerHTML = QRState.history.map((h, i) => `
+    <div class="history-item" onclick="loadHistoryItem(${i})">
+      <div class="history-item-qr" style="background:${h.dataURL ? `url(${h.dataURL}) center/cover` : '#f5f5f5'};"></div>
+      <div class="history-item-info">
+        <div class="history-item-url">${h.url}</div>
+        <div class="history-item-time">🕘 ${h.time}</div>
+      </div>
+      <div class="history-item-use">Load →</div>
+    </div>
+  `).join('');
+}
+
+function loadHistoryItem(idx) {
+  const h = QRState.history[idx];
+  if (!h) return;
+  document.getElementById('qrUrlInput').value = h.url;
+  onUrlChange();
+  generateQR();
+}
+
+function clearHistory() {
+  if (!confirm('Clear all QR history?')) return;
+  QRState.history = [];
+  localStorage.removeItem('apar_qrgen_history');
+  renderHistory();
+}
+
+// ─── Init QR Gen View ────────────────────────────────────
+function initQRGenView() {
+  document.getElementById('statGenCount').textContent = QRState.genCount;
+  document.getElementById('statDlCount').textContent  = QRState.dlCount;
+  renderHistory();
+}
+
+// Hook into showView
+const _origShowView = typeof showView === 'function' ? showView : null;
+window.showView = function(v) {
+  if (_origShowView) _origShowView(v);
+  if (v === 'qrgen') setTimeout(initQRGenView, 100);
+};
+
+window.addEventListener('load', () => {
+  try {
+    const saved = localStorage.getItem('apar_common');
+    if (saved) { const arr = JSON.parse(saved); arr.forEach((c,i) => { if (COMMON_INSTRUCTIONS[i]) Object.assign(COMMON_INSTRUCTIONS[i], c); }); }
+  } catch(e) {}
+  buildHomeGrid();
+  buildSearchDrop();
+  const hash = window.location.hash.replace('#','');
+  if (hash && POSTS.find(p => p.id === hash)) openPost(hash);
+});
+window.addEventListener('hashchange', () => {
+  const hash = window.location.hash.replace('#','');
+  if (hash && POSTS.find(p => p.id === hash)) openPost(hash);
+});
+</script>
+</body>
+</html>
